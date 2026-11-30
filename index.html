@@ -351,6 +351,28 @@ a[href^="tel:"]::before,a[href^="sms:"]::before{content:"";display:inline-block;
 a[href^="sms:"]::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z'/%3E%3C/svg%3E") center/contain no-repeat}
 a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]){text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:700}
 .v2-dl dd a[href^="tel:"]{text-decoration:none!important}
+/* 2026-12-01 12월 오픈 수업 */
+.oc-lead{margin:14px 0 0;color:#45484D}
+.oc-tag{background:#fff;border:1px solid #E4E4E1;padding:18px 24px;font-family:"Noto Serif KR",serif;font-size:19px;font-weight:600}
+.oc-tag span{display:block;font-family:inherit;font-size:11px;letter-spacing:.2em;color:#6A6D72;font-weight:500;margin-bottom:6px}
+.oc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:56px 26px}
+.oc-ph{aspect-ratio:4/5;background:#ECECEA;overflow:hidden}
+.oc-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.oc-sj{margin:20px 0 6px;font-size:12px;color:#6A6D72}
+.oc-card h3{margin:0;font-family:"Noto Serif KR",serif;font-weight:600;font-size:24px}
+.oc-q{margin:8px 0 0;padding-bottom:18px;border-bottom:1px solid #E4E4E1;font-family:"Noto Serif KR",serif;color:var(--accent);font-size:15.5px}
+.oc-card ul{list-style:none;margin:16px 0 0;padding:0}
+.oc-card li{font-size:13.5px;line-height:1.95;color:#45484D}
+.oc-link{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none}
+.oc-cta{margin-top:72px;background:#111214;color:#fff;padding:36px 40px;display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between}
+.oc-cta b{display:block;font-family:"Noto Serif KR",serif;font-weight:600;font-size:23px}
+.oc-cta span{display:block;margin-top:6px;font-size:13px;color:#B9BBBF}
+.oc-btns{display:flex;flex-wrap:wrap;gap:10px}
+.oc-btns a{padding:14px 26px;font-size:14px;font-weight:700;text-decoration:none}
+.oc-go{background:#fff;color:#111214}
+.oc-tel{border:1px solid #fff;color:#fff}
+@media(max-width:900px){.oc-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.oc-grid{grid-template-columns:1fr 1fr;gap:36px 14px}.oc-card h3{font-size:20px}.oc-q{font-size:13.5px}.oc-card li{font-size:12.5px;line-height:1.7}.oc-cta{padding:28px 22px}.oc-btns a{flex:1;text-align:center;padding:13px 10px}}
 /* 2026-11-28 장의순T 합격 실적 */
 .jg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
 .jg-box{background:#fff;border:1px solid #E4E4E1;padding:26px}
@@ -512,6 +534,28 @@ a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]
       </dl>
       <a class="v2-btn white" href="#book" data-book="송도 2호관">2호관 사전 상담 신청</a>
       <a class="v2-link light sm" href="https://map.naver.com/p/search/%EC%86%A1%EB%8F%84%EB%8F%99%2022-20" target="_blank" rel="noopener">지도에서 위치 보기</a>
+    </div>
+  </div>
+</section>
+
+<!-- 2026-12-01 송도 12월 오픈 수업 (12/13 예비고3 입시설명회와 함께) -->
+<section class="v2-sec gray" id="open-class">
+  <div class="wrap">
+    <div class="v2-head">
+      <div><p class="v2-eye">DECEMBER OPEN CLASS</p><h2>12월 오픈 수업</h2><p class="oc-lead">대치 최상위권 강사진의 수업을 송도에서 직접 들어보세요.</p></div>
+      <div class="oc-tag"><span>SONGDO</span>대치독한수능학원 송도</div>
+    </div>
+    <div class="oc-grid">
+<article class="oc-card"><div class="oc-ph"><img src="img/teachers/류성훈.jpg?v=1129a" alt="류성훈 선생님" loading="lazy"></div><p class="oc-sj">국어</p><h3>류성훈</h3><p class="oc-q">4등급을 1등급으로, 1등급을 만점으로</p><ul><li>강남대성학원 S2 강의평가 최우수 강사</li><li>26학년도 수능 선택과목 만점자 배출</li><li>대치두각 출강</li></ul></article>
+<article class="oc-card"><div class="oc-ph"><img src="img/teachers/권현석.jpg?v=1129a" alt="권현석 선생님" loading="lazy"></div><p class="oc-sj">수학</p><h3>권현석</h3><p class="oc-q">킬러도 개념으로 뚫는다</p><ul><li>서울대 졸업</li><li>제1회 Math Korea 1위</li><li>대성인라이브 강대K</li><li>4년 연속 전 타임 마감 강사</li><li>강남대성 의대관 · 대치두각 출강</li></ul></article>
+<article class="oc-card"><div class="oc-ph"><img src="img/teachers/신연우.jpg?v=1129a" alt="신연우 선생님" loading="lazy"></div><p class="oc-sj">수학</p><h3>신연우</h3><p class="oc-q">만점을 당연하게, 하방은 92점</p><ul><li>경기고 수석 입학 / 수석 졸업</li><li>메이저 의대 출신 수능 수학 전문 강사</li><li>자체 개발 시스템을 통한 초개인화 관리</li><li>“수능 수학의 일반화” 저자</li><li>강사 상주형 무한 1:1 클리닉</li></ul><a class="oc-link" href="https://shinyeonwoomath.com" target="_blank" rel="noopener">shinyeonwoomath.com →</a></article>
+<article class="oc-card"><div class="oc-ph"><img src="img/teachers/정민.jpg?v=1129a" alt="정민 선생님" loading="lazy"></div><p class="oc-sj">영어</p><h3>정민</h3><p class="oc-q">듣다 보니 1등급, 최소 투자 최대 효과</p><ul><li>메가스터디 최상위권 담당 강사</li><li>메가스터디 러셀 강의평가 1위</li><li>모의고사 출제 · 검수 위원</li></ul></article>
+<article class="oc-card"><div class="oc-ph"><img src="img/teachers/이예섭.jpg?v=1129a" alt="이예섭 선생님" loading="lazy"></div><p class="oc-sj">통합사회</p><h3>이예섭</h3><p class="oc-q">강남대성학원 연속 강의평가 1위</p><ul><li>강남대성학원 사회탐구 강사</li><li>대성마이맥 인강 사회탐구 강사 출신</li><li>시대인재 특목관 출강</li></ul></article>
+<article class="oc-card"><div class="oc-ph"><img src="img/teachers/홍진수.jpg?v=1129a" alt="홍진수 선생님" loading="lazy"></div><p class="oc-sj">통합과학</p><h3>홍진수</h3><p class="oc-q">공부는 가볍게, 성적은 확실하게</p><ul><li>서울대학교</li><li>대성학원 최우수 강사</li><li>대성마이맥 통합과학 인강</li><li>강남대성 · 대치두각 출강</li><li>자이스토리 집필</li></ul></article>
+    </div>
+    <div class="oc-cta">
+      <div><b>12/13(일) 오후 2시 예비고3 입시설명회</b><span>장문성 소장 초청 · 대치독한수능학원(송도)</span></div>
+      <div class="oc-btns"><a class="oc-go" href="https://forms.gle/DpW459pprKm4Chux7" target="_blank" rel="noopener">설명회 신청하기 →</a><a class="oc-tel" href="tel:01064635830">전화 예약 010-6463-5830</a></div>
     </div>
   </div>
 </section>
