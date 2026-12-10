@@ -1115,7 +1115,26 @@ document.addEventListener('click',e=>{
      신청서 주소를 바꾸려면 아래 FORM_URL 한 줄만 바꾸세요. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
-#dks-wrap{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(15,23,41,.55);padding:14px}
+#dks-wrap{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(15,23,41,.55);padding:14px;gap:18px}
+#syp{width:min(410px,100%);max-height:94vh;display:none;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.32);font-family:'IBM Plex Sans KR',sans-serif;color:#0F1729;letter-spacing:-0.01em}
+#syp *{box-sizing:border-box;margin:0;padding:0}
+#syp.on{display:flex}#dks.off{display:none}
+#syp .bd{flex:1;min-height:0;overflow-y:auto}
+#syp .bd>a{display:block}#syp .bd img{width:100%;height:auto;display:block}
+#syp .inf{padding:16px 22px 6px}
+#syp .inf .tt{font-size:12.5px;font-weight:700;color:#8C1D2C;letter-spacing:.04em}
+#syp .inf h4{font-size:19px;font-weight:800;margin-top:4px;line-height:1.35}
+#syp .inf dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin-top:10px;font-size:14px}
+#syp .inf dt{color:#8C1D2C;font-weight:700}#syp .inf dd{font-weight:600}
+#syp .ft{padding:12px 22px 0;border-top:1px solid #E3E6EB}
+#syp .cta,#syp .cta:hover{display:flex;gap:8px;background:none;border:0;padding:0;border-radius:0}
+#syp .cta a{flex:1;text-align:center;padding:13px 8px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none!important}
+#syp .cta .go{flex:1.4;background:#8C1D2C;color:#fff}#syp .cta .tel{border:1px solid #D3D8E0;color:#0F1729}
+#syp .cta a::before{display:none!important}
+#syp .bar{display:flex;justify-content:space-between;align-items:center;color:#6B7380;font-size:12.5px;padding:12px 2px 14px}
+#syp .bar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+#syp .bar button{background:none;border:0;color:#0F1729;font:600 12.5px 'IBM Plex Sans KR',sans-serif;cursor:pointer}
+@media(max-width:879px){#dks-wrap.both #syp{display:none}}
 #dks{width:min(410px,100%);max-height:94vh;display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.32);font-family:'IBM Plex Sans KR',sans-serif;color:#0F1729;letter-spacing:-0.01em}
 #dks *{box-sizing:border-box;margin:0;padding:0}
 #dks .hd{padding:22px 24px 0}
@@ -1257,6 +1276,21 @@ document.addEventListener('click',e=>{
       </div>
     </div>
   </div>
+  <!-- 2026-12-10 신연우T 12/20 무료 공개수업 팝업 (고정안 요청) -->
+  <div id="syp" role="dialog" aria-label="신연우T 12/20 무료 공개수업 안내">
+    <div class="bd">
+      <a href="#shin-1220" data-syp-more><img src="img/songdo/shin/1-intro.jpg" alt="2028학년도 수능 수학 신연우T — 만점을 당연하게, 하방은 92점"></a>
+      <div class="inf">
+        <p class="tt">단 하루 · 무료 공개 수업</p>
+        <h4>신연우T 2028학년도 수능수학<br>1회 오픈 무료수업</h4>
+        <dl><dt>날짜</dt><dd>12/20(일)</dd><dt>시간</dt><dd>19:00 - 22:00</dd><dt>장소</dt><dd>대치독한수능학원 송도점</dd><dt>대상</dt><dd>2028학년도 수능 대비 학생</dd><dt>문의</dt><dd>010-6463-5830</dd></dl>
+      </div>
+    </div>
+    <div class="ft">
+      <div class="cta"><a class="go" href="#shin-1220" data-syp-more>자세히 보기 →</a><a class="tel" href="tel:01064635830">전화 문의</a></div>
+      <div class="bar"><label><input type="checkbox" id="syp-today"> 오늘 하루 보지 않기</label><button type="button" id="syp-close">닫기 ✕</button></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1280,11 +1314,24 @@ document.addEventListener('click',e=>{
 
   var hide=null; try{hide=localStorage.getItem('dksHide');}catch(e){}
   var _d=new Date(), today=_d.getFullYear()+'-'+(_d.getMonth()+1)+'-'+_d.getDate();
-  if(FORCE_SHOW || (new Date()<END && hide!==today)){ wrap.style.display='flex'; restart(); }
+  var END2=new Date('2026-12-20T22:00:00+09:00'), syp=document.getElementById('syp'), dks=document.getElementById('dks'), hide2=null;
+  try{hide2=localStorage.getItem('sypHide');}catch(e){}
+  var dksOn = FORCE_SHOW || (new Date()<END && hide!==today);
+  var sypOn = new Date()<END2 && hide2!==today;
+  if(!dksOn) dks.classList.add('off');
+  if(sypOn) syp.classList.add('on');
+  if(dksOn && sypOn) wrap.classList.add('both');
+  if(dksOn || sypOn){ wrap.style.display='flex'; if(dksOn) restart(); }
+  function sync(){ var a=!dks.classList.contains('off'), b=syp.classList.contains('on');
+    wrap.classList.toggle('both',a&&b); if(!a&&!b) wrap.style.display='none'; }
+  function closeSyp(){ if(document.getElementById('syp-today').checked){ try{localStorage.setItem('sypHide',today);}catch(e){} }
+    syp.classList.remove('on'); sync(); }
+  document.getElementById('syp-close').onclick=closeSyp;
+  [].forEach.call(syp.querySelectorAll('[data-syp-more]'),function(a){ a.addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation(); setTimeout(function(){ var t=document.getElementById('shin-1220'); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-70,behavior:'smooth'}); },30); dks.classList.add('off'); if(timer) clearInterval(timer); syp.classList.remove('on'); sync(); }); });
   function close(){ if(document.getElementById('dks-today').checked){ try{localStorage.setItem('dksHide',today);}catch(e){} }
-    wrap.style.display='none'; if(timer) clearInterval(timer); }
+    dks.classList.add('off'); if(timer) clearInterval(timer); sync(); }
   document.getElementById('dks-close').onclick=close;
-  wrap.onclick=function(e){ if(e.target===wrap) close(); };
+  wrap.onclick=function(e){ if(e.target!==wrap) return; if(!dks.classList.contains('off')) close(); else closeSyp(); };
 })();
 </script>
 <!-- ===== 팝업 끝 ===== -->
