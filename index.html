@@ -1136,6 +1136,7 @@ document.addEventListener('click',e=>{
     if(e.target===w||e.target.closest('[data-bk-close]'))close();
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  window.addEventListener('load',function(){ try{var cq=new URLSearchParams(location.search).get('cls'); if(cq){ var pnl=document.querySelector('#syp .pn[data-more="#'+cq+'"]'); if(pnl){ setTimeout(function(){ var w2=document.getElementById('dks-wrap'); if(w2) w2.style.display='none'; window.openClassBook(pnl.getAttribute('data-sub'),pnl.getAttribute('data-memo')); },300); } } }catch(e){} });
   if(location.hash==='#book')open('');if(location.hash==='#book-songdo')open('송도 2호관');
   f.phone.addEventListener('input',function(){var d=this.value.replace(/\D/g,'').slice(0,11);this.value=d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4);});
   f.addEventListener('submit',function(e){
@@ -1534,8 +1535,8 @@ document.addEventListener('click',e=>{
   sgoTo(N>2?1:0); if(sypOn) srestart();
   document.getElementById('syp-bk').addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation();
     var cur=pn[sc]; dks.classList.add('off'); if(timer) clearInterval(timer); syp.classList.remove('on'); sync(); if(stm) clearInterval(stm);
-    if(window.openClassBook) window.openClassBook(cur.getAttribute('data-sub'),cur.getAttribute('data-memo')); });
-  [].forEach.call(syp.querySelectorAll('[data-syp-more]'),function(a){ a.addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation(); var tid=(a.getAttribute('href')||'#shin-1220').slice(1); setTimeout(function(){ var t=document.getElementById(tid); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-70,behavior:'smooth'}); },30); dks.classList.add('off'); if(timer) clearInterval(timer); syp.classList.remove('on'); sync(); }); });
+    if(window.openClassBook) window.openClassBook(cur.getAttribute('data-sub'),cur.getAttribute('data-memo')); else window.open('https://doksuri.co.kr/?cls='+cur.getAttribute('data-more').slice(1),'_blank'); });
+  [].forEach.call(syp.querySelectorAll('[data-syp-more]'),function(a){ a.addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation(); var tid=(a.getAttribute('href')||'#shin-1220').slice(1); if(!document.getElementById(tid)){ window.open('https://doksuri.co.kr/#'+tid,'_blank'); return; } setTimeout(function(){ var t=document.getElementById(tid); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-70,behavior:'smooth'}); },30); dks.classList.add('off'); if(timer) clearInterval(timer); syp.classList.remove('on'); sync(); }); });
   function close(){ if(document.getElementById('dks-today').checked){ try{localStorage.setItem('dksHide',today);}catch(e){} }
     dks.classList.add('off'); if(timer) clearInterval(timer); sync(); }
   document.getElementById('dks-close').onclick=close;
