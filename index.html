@@ -1101,8 +1101,9 @@ document.addEventListener('click',e=>{
       <div class="chk">
         <label><input type="checkbox" name="sub" value="국어"> 국어</label><label><input type="checkbox" name="sub" value="수학"> 수학</label><label><input type="checkbox" name="sub" value="영어"> 영어</label><label><input type="checkbox" name="sub" value="탐구"> 탐구</label><label><input type="checkbox" name="sub" value="논술"> 논술</label>
       </div>
-      <label for="bk-when">희망 상담 시간</label><input id="bk-when" type="text" name="when" maxlength="100" placeholder="예: 평일 저녁 7시 이후, 토요일 오전">
-      <label for="bk-memo">문의 내용</label><textarea id="bk-memo" name="memo" maxlength="1000" placeholder="현재 성적, 궁금한 점 등을 자유롭게 적어 주세요."></textarea>
+      <div id="bk-whenbox"><label for="bk-when">희망 상담 시간</label><input id="bk-when" type="text" name="when" maxlength="100" placeholder="예: 평일 저녁 7시 이후, 토요일 오전"></div>
+      <div id="bk-memobox"><label for="bk-memo">문의 내용</label><textarea id="bk-memo" name="memo" maxlength="1000" placeholder="현재 성적, 궁금한 점 등을 자유롭게 적어 주세요."></textarea></div>
+      <p id="bk-ask" hidden style="margin:8px 0 0;padding:10px 12px;background:#f3f5fa;border-radius:10px;font-size:14px;color:#0f1d3a"><b>문의사항</b> <a href="tel:01064635830" style="color:#0f1d3a;font-weight:800;white-space:nowrap">010-6463-5830</a></p>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="agree">개인정보 수집·이용 안내 — 수집 항목: 학생 이름, 학교, 학년, 연락처, 문의 내용 / 목적: 상담 일정 안내 / 보유 기간: 상담 후 1년, 이후 파기. 동의하지 않으면 신청할 수 없습니다.
         <label><input type="checkbox" name="agree" value="Y" required> 개인정보 수집·이용에 동의합니다 (필수)</label></div>
@@ -1122,7 +1123,9 @@ document.addEventListener('click',e=>{
 (function(){
   var URL='https://script.google.com/macros/s/AKfycbza7B4LZn_pgTFH1dGt0aWRwKpgqP6_z9QYIQ-Kcel92D5ATcValpcbCC0VQJRDKkQwsg/exec';
   var w=document.getElementById('bk-wrap'),f=document.getElementById('bk-form'),err=document.getElementById('bk-err'),done=document.getElementById('bk-done');
+  function classMode(on){['bk-whenbox','bk-memobox'].forEach(function(id){document.getElementById(id).hidden=on;});document.getElementById('bk-ask').hidden=!on;if(on)f.elements.when.value='';else if(/^\[수/.test(f.memo.value))f.memo.value='';} // 12/15: 수강 신청엔 '희망 상담 시간'·'문의 내용' 칸 없음. 신청 과목·선생님은 숨은 memo 로 그대로 접수됨
   function open(campus){
+    classMode(false);
     f.hidden=false;done.hidden=true;err.textContent='';if(typeof T0==='string'){document.getElementById('bk-title').textContent=T0;document.querySelector('#bk-wrap .hd span').textContent=S0;f.querySelector('button[type=submit]').textContent='상담 예약 신청하기';}
     if(campus){var r=f.querySelector('input[name=campus][value="'+campus+'"]');if(r)r.checked=true;}
     w.classList.add('on');setTimeout(function(){f.elements.name.focus();},50);
@@ -1130,7 +1133,7 @@ document.addEventListener('click',e=>{
   }
   function close(){w.classList.remove('on');}
   var T0=document.getElementById('bk-title').textContent, S0=document.querySelector('#bk-wrap .hd span').textContent;
-  window.openClassBook=function(sub,memo){ open('송도 2호관');
+  window.openClassBook=function(sub,memo){ open('송도 2호관'); classMode(true);
     document.getElementById('bk-title').textContent='수업 예약 신청 (무료수업 포함)';
     document.querySelector('#bk-wrap .hd span').textContent='남겨 주시면 담당자가 연락드려 수업 일정을 안내해 드립니다.';
     [].forEach.call(f.querySelectorAll('input[name=sub]'),function(c){c.checked=(c.value===sub);});
