@@ -1729,5 +1729,83 @@ document.addEventListener('click',e=>{
     .catch(function(){ box.style.display='none'; });
 })();
 </script>
+<!-- 2026-12-22 빠른 상담 버튼 (수능선배 방식 참고: 지점 고르면 바로 전화) + 대표번호 한 줄 교체 준비 -->
+<style>
+#qc-btn{position:fixed;right:20px;bottom:20px;z-index:998;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border:0;border-radius:999px;background:#8C1D2C;color:#fff;font:700 16px/1 'Pretendard','IBM Plex Sans KR',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(140,29,44,.35);transition:transform .15s ease}
+#qc-btn:active{transform:scale(.96)}
+#qc-btn svg{width:20px;height:20px;flex:none}
+#qc-wrap{position:fixed;inset:0;z-index:9000;display:none;align-items:flex-end;justify-content:center;background:rgba(10,12,18,.55);padding:14px}
+#qc-wrap.on{display:flex}
+#qc-box{width:100%;max-width:420px;background:#fff;color:#111214;border-radius:20px;padding:22px 20px 18px;font-family:'Pretendard','IBM Plex Sans KR',sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:qcUp .22s ease}
+@keyframes qcUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+#qc-box h3{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+#qc-box>p{margin:0 0 16px;font-size:14px;color:#6A6D72}
+#qc-box .qc-lab{margin:14px 0 8px;font-size:12px;font-weight:700;color:#6A6D72;letter-spacing:.04em}
+#qc-box .qc-row{display:flex;gap:8px}
+#qc-box a.qc-a{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:64px;padding:12px 14px;border-radius:14px;border:1px solid #E4E4E1;background:#fff;color:#111214;text-decoration:none;font-size:16px;font-weight:700}
+#qc-box a.qc-a::before{display:none}
+#qc-box a.qc-a small{font-size:13px;font-weight:500;color:#6A6D72;font-variant-numeric:tabular-nums}
+#qc-box a.qc-a.main{background:#111214;border-color:#111214;color:#fff}
+#qc-box a.qc-a.main small{color:rgba(255,255,255,.7)}
+#qc-box a.qc-a:active{transform:scale(.98)}
+#qc-x{display:block;width:100%;margin-top:14px;min-height:44px;border:0;background:none;color:#6A6D72;font-size:14px;cursor:pointer}
+@media(min-width:769px){#qc-wrap{align-items:center}}
+@media(max-width:768px){#qc-btn{right:10px;bottom:10px;min-height:48px;padding:0 16px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){#qc-box{animation:none}#qc-btn{transition:none}}
+</style>
+<button id="qc-btn" type="button" aria-haspopup="dialog" aria-controls="qc-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>빠른 상담</button>
+<div id="qc-wrap" role="dialog" aria-modal="true" aria-labelledby="qc-title">
+  <div id="qc-box">
+    <h3 id="qc-title">예약 없이 바로 상담받으세요</h3>
+    <p>지점을 누르면 바로 전화가 연결됩니다.</p>
+    <div class="qc-lab">전화로 상담하기</div>
+    <div class="qc-row">
+      <a class="qc-a main" href="tel:01051590974" data-qc="call-daechi">대치 본관<small>누르면 바로 연결</small></a>
+      <a class="qc-a main" href="tel:01064635830" data-qc="call-songdo">송도 2호관<small>누르면 바로 연결</small></a>
+    </div>
+    <div class="qc-lab">전화가 어려우시면</div>
+    <div class="qc-row">
+      <a class="qc-a" href="#book" data-book="" data-qc="book">상담 예약 남기기<small>담당자가 연락드립니다</small></a>
+      <a class="qc-a" href="sms:01064635830" data-qc="sms">문자로 문의<small>학생명·학교·학년</small></a>
+    </div>
+    <button id="qc-x" type="button">닫기</button>
+  </div>
+</div>
+<script>
+(function(){
+  /* ▼ 대표번호(1588 등)를 개통하면 여기 '대표' 칸에만 적으면 홈페이지 전체 전화 연결이 바뀝니다.
+       예) 대표:'1588-1234'   · 비워 두면 지금 번호 그대로.  문자(sms) 링크는 휴대폰 번호 그대로 둡니다. */
+  var TEL={
+    daechi:{대표:'', 기존:['01051590974','025550974']},
+    songdo:{대표:'', 기존:['01064635830']}
+  };
+  function digits(s){return String(s).replace(/\D/g,'');}
+  function fmt(d){return d.length===11?d.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):d.length===9?d.replace(/(\d{2})(\d{3})(\d{4})/,'$1-$2-$3'):d.length===8?d.replace(/(\d{4})(\d{4})/,'$1-$2'):d;}
+  Object.keys(TEL).forEach(function(k){
+    var n=TEL[k].대표; if(!n) return; var nd=digits(n);
+    TEL[k].기존.forEach(function(old){
+      [].forEach.call(document.querySelectorAll('a[href="tel:'+old+'"]'),function(a){
+        a.setAttribute('href','tel:'+nd);
+        var w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT),t;
+        while((t=w.nextNode())){ t.nodeValue=t.nodeValue.split(fmt(old)).join(n); }
+      });
+    });
+  });
+  var w=document.getElementById('qc-wrap'),b=document.getElementById('qc-btn');
+  function open(){if(!PHONE){var bk=w.querySelector('[data-book]');if(bk){bk.click();return;}}w.classList.add('on');var f=w.querySelector('a.qc-a');if(f)f.focus();try{if(typeof gtag==='function')gtag('event','quick_consult_open');}catch(e){}}
+  function close(){if(!w.classList.contains('on'))return;w.classList.remove('on');}
+  /* 12/22: 번호는 보여 주지 않고 누르면 바로 전화. 전화를 못 거는 컴퓨터에서는 창 없이 바로 상담 예약 신청서를 연다. */
+  var PHONE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+  b.addEventListener('click',open);
+  document.getElementById('qc-x').addEventListener('click',close);
+  w.addEventListener('click',function(e){
+    if(e.target===w){close();return;}
+    var a=e.target.closest('[data-qc]');
+    if(a){try{if(typeof gtag==='function')gtag('event','quick_consult_'+a.getAttribute('data-qc'));}catch(err){}
+      close();}
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
+</script>
 </body>
 </html>
