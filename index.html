@@ -444,7 +444,7 @@ a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]
   </div>
 </section>
 
-<!-- 2026-12-22 송도 2호관 수업 시간표 (요일순). 시간을 고치면 아래 수강 신청 팝업의 ENR 도 같이 고칠 것 -->
+<!-- 2026-12-22 송도 시간표 (요일순, 디자인은 받은 시안 그대로). 시간을 고치면 아래 수강 신청 팝업의 ENR 도 같이 고칠 것 -->
 <style>
 .nav-acts{display:flex;align-items:center;gap:8px;margin-left:auto}
 .menu{margin-left:auto}.menu+.nav-acts{margin-left:26px}
@@ -456,56 +456,97 @@ a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]
 @media(max-width:1080px){.menu{display:none;position:absolute;top:78px;left:0;right:0;background:#fff;flex-direction:column;gap:0;padding:8px 0;border-bottom:1px solid #E4E4E1;font-size:15px}.menu.open{display:flex}.menu a{padding:12px 20px}.burger{display:block}.nav-acts{margin-right:12px}.menu+.nav-acts{margin-left:auto}}
 @media(max-width:860px){.nav .cta.enr{display:inline-block;padding:9px 14px;font-size:14px}.nav-acts{margin-right:10px}.menu+.nav-acts{margin-left:auto}}
 @media(max-width:420px){.logo>span{font-size:16px}.logo .mark{width:38px;height:38px;font-size:21px}.logo small{display:none}.nav .cta.enr{padding:8px 11px;font-size:13.5px}}
-#timetable{padding:64px 0 72px;background:#fff;scroll-margin-top:78px}
-#timetable .tt-hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;margin-bottom:22px}
-#timetable h2{font-family:"Noto Sans KR",sans-serif;font-weight:900;font-size:34px;letter-spacing:-.02em;color:#111214;line-height:1.25;margin:0}
-#timetable .tt-sub{color:#6A6D72;font-size:15px;margin-top:6px}
-#timetable .tt-all{background:#D21F26;color:#fff;font-weight:800;font-size:15px;padding:12px 22px;border:0;cursor:pointer;font-family:inherit}
-#timetable .tt-all:hover{background:#A8141B}
-#timetable table{width:100%;border-collapse:collapse;border-top:2px solid #111214;font-size:16px;color:#111214}
-#timetable th{font-size:13px;font-weight:700;color:#6A6D72;text-align:left;padding:12px 10px;border-bottom:1px solid #E4E4E1;background:#F7F7F5}
-#timetable td{padding:15px 10px;border-bottom:1px solid #E4E4E1;vertical-align:middle;line-height:1.45}
-#timetable .d{font-weight:900;font-size:18px;white-space:nowrap}
-#timetable .tm{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
-#timetable .sj{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#EEF0F4;color:#1B2B6B;white-space:nowrap}
-#timetable .sj.so{background:#FFF1E0;color:#A85400}#timetable .sj.sc{background:#E4F4EA;color:#17693A}
-#timetable .tn{font-weight:800}#timetable .nt{display:block;font-size:13px;color:#6A6D72;font-weight:500}
-#timetable .f1{color:#C21A21;font-weight:700;font-size:14.5px;white-space:nowrap}
-#timetable td:last-child{text-align:right}
-#timetable .go{background:#fff;border:1px solid #D21F26;color:#D21F26;font-weight:800;font-size:14px;padding:8px 14px;cursor:pointer;white-space:nowrap;font-family:inherit}
-#timetable .go:hover{background:#D21F26;color:#fff}
-#timetable .tt-ft{margin-top:14px;font-size:13.5px;color:#6A6D72;line-height:1.7}
-@media(max-width:760px){
-  #timetable{padding:44px 0 52px}#timetable h2{font-size:26px}
-  #timetable thead{display:none}#timetable table{border-top:2px solid #111214}
-  #timetable tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:14px 2px;border-bottom:1px solid #E4E4E1}
-  #timetable td{padding:0;border:0}
-  #timetable td.c-d{grid-column:1}#timetable td.c-t{grid-column:2}#timetable td.c-g{grid-column:3;grid-row:1/span 2}
-  #timetable td.c-s{grid-column:1/span 2}#timetable td.c-f{grid-column:1/span 3}
-  #timetable .tn{margin-left:6px}#timetable .nt{display:inline;margin-left:6px}
+/* 12/22 밤: 시간표 디자인 교체(받은 timetable_section.html) */
+.tt{--ink:#111214;--ink-2:#45484D;--ink-3:#6A6D72;--line:#E4E4E1;--paper:#FFFFFF;--paper-2:#F4F4F2;--accent:#8C1D2C;
+  --serif:'Noto Serif KR',serif;--sans:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  background:var(--paper);color:var(--ink);font-family:var(--sans);word-break:keep-all;letter-spacing:-.01em}
+.tt *{box-sizing:border-box}
+.tt h2,.tt p{margin:0}
+.tt__wrap{max-width:1240px;margin:0 auto;padding:120px 32px}
+.tt__head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:28px 64px;margin-bottom:56px}
+.tt__eyebrow{font-size:13px;letter-spacing:.2em;font-weight:600;color:var(--accent)}
+.tt__title{font-family:var(--serif);font-weight:600;font-size:clamp(32px,3.6vw,48px);line-height:1.3;letter-spacing:-.03em;margin-top:18px}
+.tt__lead{max-width:520px;font-size:17px;line-height:1.8;color:var(--ink-2);margin-top:16px}
+.tt__btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;font-size:15px;font-weight:600;letter-spacing:.02em;text-decoration:none;border:1px solid var(--ink);background:var(--ink);color:var(--paper);transition:background .2s,color .2s}
+.tt__btn:hover{background:#2A2C30;color:var(--paper)}
+.tt__list{border-top:1px solid var(--ink)}
+.tt__row{display:grid;grid-template-columns:110px 190px 1fr 220px 120px;align-items:center;gap:16px;padding:26px 0;border-bottom:1px solid var(--line)}
+.tt__row--head{padding:16px 0;font-size:13px;letter-spacing:.08em;color:var(--ink-3)}
+.tt__day{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:-.02em}
+.tt__time{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+.tt__subj{display:flex;flex-direction:column;gap:4px}
+.tt__subj small{font-size:13px;letter-spacing:.08em;color:var(--ink-3)}
+.tt__subj b{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:-.02em}
+.tt__subj em{font-style:normal;font-size:14px;color:var(--ink-2)}
+.tt__start{font-size:15px;font-weight:500}
+.tt__start--note{font-weight:400;color:var(--ink-3)}
+.tt__start .dot{color:var(--accent)}
+.tt__apply{justify-self:end;display:inline-flex;align-items:center;min-height:44px;padding:0 22px;font-size:14px;font-weight:600;text-decoration:none;color:var(--ink);border:1px solid var(--ink);transition:background .2s,color .2s}
+.tt__apply:hover{background:var(--ink);color:var(--paper)}
+.tt__foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 40px;margin-top:32px;font-size:14px;color:var(--ink-2)}
+.tt__foot a{color:var(--ink);font-weight:600;border-bottom:1px solid var(--ink);padding-bottom:1px;text-decoration:none}
+@media(max-width:960px){
+  .tt__row{grid-template-columns:72px 1fr auto;grid-template-areas:"day subj apply" "day time apply" "day start apply";row-gap:6px;padding:22px 0}
+  .tt__row--head{display:none}
+  .tt__day{grid-area:day;align-self:start;font-size:20px}.tt__subj{grid-area:subj}.tt__time{grid-area:time;font-size:15px;color:var(--ink-2)}
+  .tt__start{grid-area:start;font-size:14px}.tt__apply{grid-area:apply}
 }
+@media(max-width:560px){.tt__wrap{padding:88px 20px}.tt__subj b{font-size:19px}.tt__apply{padding:0 14px}}
+
+.tt{scroll-margin-top:78px}
 </style>
-<section id="timetable">
-  <div class="wrap">
-    <div class="tt-hd">
-      <div><h2>송도 2호관 수업 시간표</h2><p class="tt-sub">2028 수능 대비 · 대치 1타 강사 현장 강의 · 과목별로 골라 신청하실 수 있습니다.</p></div>
-      <button type="button" class="tt-all" data-enroll-open>수강신청 하기</button>
+<section class="tt" id="timetable">
+  <div class="tt__wrap">
+    <div class="tt__head">
+      <div>
+        <p class="tt__eyebrow">TIMETABLE · SONGDO</p>
+        <h2 class="tt__title">송도 시간표<span style="color:var(--accent)">.</span></h2>
+        <p class="tt__lead">2028 수능 대비 · 대치 강사진 현장 강의<br>과목별로 골라 신청하실 수 있습니다.</p>
+      </div>
+      <a class="tt__btn" href="#timetable" data-enroll-open>수강신청 하기</a>
     </div>
-    <table>
-      <thead><tr><th>요일</th><th>시간</th><th>과목 · 선생님</th><th>첫 수업</th><th></th></tr></thead>
-      <tbody>
-        <tr><td class="c-d"><span class="d">월</span></td><td class="c-t"><span class="tm">18:30 - 21:30</span></td><td class="c-s"><span class="sj sc">과학탐구 · 통합과학</span> <span class="tn">홍진수T</span></td><td class="c-f"><span class="f1">12/28(월)</span></td><td class="c-g"><button type="button" class="go" data-enroll="hong">수강신청</button></td></tr>
-        <tr><td class="c-d"><span class="d">목</span></td><td class="c-t"><span class="tm">19:00 - 22:00</span></td><td class="c-s"><span class="sj">영어</span> <span class="tn">함정민T</span></td><td class="c-f"><span class="f1">1/7(목)</span></td><td class="c-g"><button type="button" class="go" data-enroll="jung">수강신청</button></td></tr>
-        <tr><td class="c-d"><span class="d">금</span></td><td class="c-t"><span class="tm">18:30 - 21:30</span></td><td class="c-s"><span class="sj">수학</span> <span class="tn">권현석T</span></td><td class="c-f"><span class="f1">1/1(금)</span></td><td class="c-g"><button type="button" class="go" data-enroll="kwon">수강신청</button></td></tr>
-        <tr><td class="c-d"><span class="d">토</span></td><td class="c-t"><span class="tm">09:30 - 12:30</span></td><td class="c-s"><span class="sj">국어</span> <span class="tn">류성훈T</span></td><td class="c-f"><span class="f1">12/26(토)</span></td><td class="c-g"><button type="button" class="go" data-enroll="ryu">수강신청</button></td></tr>
-        <tr><td class="c-d"><span class="d">토</span></td><td class="c-t"><span class="tm">19:00 - 22:00</span></td><td class="c-s"><span class="sj so">사회탐구 · 통합사회</span> <span class="tn">이예섭T</span><span class="nt">토·일 반 중 하나 선택</span></td><td class="c-f"><span class="f1">12/26(토)</span></td><td class="c-g"><button type="button" class="go" data-enroll="lee">수강신청</button></td></tr>
-        <tr><td class="c-d"><span class="d">일</span></td><td class="c-t"><span class="tm">09:30 - 12:30</span></td><td class="c-s"><span class="sj so">사회탐구 · 통합사회</span> <span class="tn">이예섭T</span><span class="nt">토·일 반 중 하나 선택</span></td><td class="c-f"><span class="f1">12/27(일)</span></td><td class="c-g"><button type="button" class="go" data-enroll="lee">수강신청</button></td></tr>
-        <tr><td class="c-d"><span class="d">일</span></td><td class="c-t"><span class="tm">14:00 - 17:00</span></td><td class="c-s"><span class="sj">수학</span> <span class="tn">신연우T</span><span class="nt">확통특강</span></td><td class="c-f"><span class="nt">신청 시 안내</span></td><td class="c-g"><button type="button" class="go" data-enroll="shin">수강신청</button></td></tr>
-        <tr><td class="c-d"><span class="d">일</span></td><td class="c-t"><span class="tm">19:00 - 22:00</span></td><td class="c-s"><span class="sj">수학</span> <span class="tn">신연우T</span></td><td class="c-f"><span class="f1">12/27(일)</span></td><td class="c-g"><button type="button" class="go" data-enroll="shin">수강신청</button></td></tr>
-        <tr><td class="c-d"><span class="d">특강</span></td><td class="c-t"><span class="tm">겨울방학 12주</span></td><td class="c-s"><span class="sj sc">과학탐구 · 통합과학</span> <span class="tn">최한근T</span><span class="nt">집중 특강</span></td><td class="c-f"><span class="nt">12/27(일) 20:00 설명회에서 일정 안내</span></td><td class="c-g"><button type="button" class="go" data-enroll="choi">수강신청</button></td></tr>
-      </tbody>
-    </table>
-    <p class="tt-ft">장소: 송도센트럴파크점(맥도날드) 건물 6층 · 수강 문의 <a href="tel:01064635830" style="color:#111214;font-weight:700">010-6463-5830</a><br>대치 본관 시간표는 상담 예약을 남겨 주시면 안내해 드립니다.</p>
+
+    <div class="tt__list">
+      <div class="tt__row tt__row--head"><span>요일</span><span>시간</span><span>과목 · 선생님</span><span>첫 수업</span><span></span></div>
+
+
+      <div class="tt__row"><span class="tt__day">목</span><span class="tt__time">19:00 – 22:00</span>
+        <div class="tt__subj"><small>영어</small><b>함정민 T</b></div>
+        <span class="tt__start">1/7 (목)</span><a class="tt__apply" href="#timetable" data-enroll="jung">수강신청</a></div>
+
+      <div class="tt__row"><span class="tt__day">금</span><span class="tt__time">18:30 – 21:30</span>
+        <div class="tt__subj"><small>수학</small><b>권현석 T</b></div>
+        <span class="tt__start">1/1 (금)</span><a class="tt__apply" href="#timetable" data-enroll="kwon">수강신청</a></div>
+
+      <div class="tt__row"><span class="tt__day">토</span><span class="tt__time">09:30 – 12:30</span>
+        <div class="tt__subj"><small>국어</small><b>류성훈 T</b></div>
+        <span class="tt__start">12/26 (토)</span><a class="tt__apply" href="#timetable" data-enroll="ryu">수강신청</a></div>
+
+      <div class="tt__row"><span class="tt__day">토</span><span class="tt__time">19:00 – 22:00</span>
+        <div class="tt__subj"><small>통합사회</small><b>이예섭 T</b><em>토 · 일 반 중 하나 선택</em></div>
+        <span class="tt__start">12/26 (토)</span><a class="tt__apply" href="#timetable" data-enroll="lee">수강신청</a></div>
+
+      <div class="tt__row"><span class="tt__day">일</span><span class="tt__time">09:30 – 12:30</span>
+        <div class="tt__subj"><small>통합사회</small><b>이예섭 T</b><em>토 · 일 반 중 하나 선택</em></div>
+        <span class="tt__start">12/27 (일)</span><a class="tt__apply" href="#timetable" data-enroll="lee">수강신청</a></div>
+
+      <div class="tt__row"><span class="tt__day">일</span><span class="tt__time">14:00 – 17:00</span>
+        <div class="tt__subj"><small>수학</small><b>신연우 T</b><em>확률과 통계 특강</em></div>
+        <span class="tt__start tt__start--note">신청 시 안내</span><a class="tt__apply" href="#timetable" data-enroll="shin">수강신청</a></div>
+
+      <div class="tt__row"><span class="tt__day">일</span><span class="tt__time">19:00 – 22:00</span>
+        <div class="tt__subj"><small>수학</small><b>신연우 T</b></div>
+        <span class="tt__start">12/27 (일)</span><a class="tt__apply" href="#timetable" data-enroll="shin">수강신청</a></div>
+
+      <div class="tt__row"><span class="tt__day">특강</span><span class="tt__time">겨울방학 12주</span>
+        <div class="tt__subj"><small>통합과학</small><b>최한근 T</b><em>집중 특강</em></div>
+        <span class="tt__start tt__start--note">12/27 (일) 20:00<br>설명회에서 일정 안내</span><a class="tt__apply" href="#timetable" data-enroll="choi">수강신청</a></div>
+    </div>
+
+    <div class="tt__foot">
+      <p>송도센트럴파크점(맥도날드) 건물 6층 · 수강 문의 <a href="tel:01064635830">010-6463-5830</a></p>
+      <p>대치 본관 시간표는 상담 예약을 남겨 주시면 안내해 드립니다.</p>
+    </div>
   </div>
 </section>
 
