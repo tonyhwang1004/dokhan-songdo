@@ -1110,6 +1110,16 @@ document.addEventListener('click',e=>{
       </div>
       <div id="bk-whenbox"><label for="bk-when">희망 상담 시간</label><input id="bk-when" type="text" name="when" maxlength="100" placeholder="예: 평일 저녁 7시 이후, 토요일 오전"></div>
       <div id="bk-memobox"><label for="bk-memo">문의 내용</label><textarea id="bk-memo" name="memo" maxlength="1000" placeholder="현재 성적, 궁금한 점 등을 자유롭게 적어 주세요."></textarea></div>
+      <!-- 2026-12-22 수강 신청 때만 보이는 결제 방법 선택 (결제선생 청구서는 담당자가 보냄) -->
+      <div id="bk-paybox" hidden>
+        <label id="bk-paylbl">수강료 결제</label>
+        <div class="chk" role="radiogroup" aria-labelledby="bk-paylbl">
+          <label><input type="radio" name="pay" value="" checked> 상담 후 결정</label>
+          <label><input type="radio" name="pay" value="카드·간편결제 청구서 희망"> 카드·간편결제</label>
+          <label><input type="radio" name="pay" value="계좌이체 안내 희망"> 계좌이체</label>
+        </div>
+        <p style="margin:8px 0 0;font-size:13px;line-height:1.6;color:#4b5563">카드·간편결제를 고르시면 담당자가 확인 후 카카오톡(또는 문자)으로 결제 청구서를 보내 드립니다. 청구서는 <b style="color:#0f1d3a">「(주)수리딩교육」</b> 이름으로 도착합니다.</p>
+      </div>
       <p id="bk-ask" hidden style="margin:8px 0 0;padding:10px 12px;background:#f3f5fa;border-radius:10px;font-size:14px;color:#0f1d3a"><b>문의사항</b> <a href="tel:01064635830" style="color:#0f1d3a;font-weight:800;white-space:nowrap">010-6463-5830</a></p>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="agree">개인정보 수집·이용 안내 — 수집 항목: 학생 이름, 학교, 학년, 연락처, 문의 내용 / 목적: 상담 일정 안내 / 보유 기간: 상담 후 1년, 이후 파기. 동의하지 않으면 신청할 수 없습니다.
@@ -1122,6 +1132,7 @@ document.addEventListener('click',e=>{
       <div style="font-size:19px;font-weight:900;margin-top:6px">상담 신청이 접수되었습니다</div>
       <div class="no">접수번호<b id="bk-no">-</b></div>
       <p style="color:#4b5563;font-size:14px;line-height:1.6;margin:6px 0 16px">담당자가 남겨 주신 번호로 연락드립니다.<br>급한 문의: <a href="tel:01051590974" style="color:#0f1d3a;font-weight:800">010-5159-0974</a></p>
+      <p id="bk-paynote" hidden style="margin:0 0 16px;padding:12px 14px;background:#f3f5fa;border-radius:10px;font-size:14px;line-height:1.6;color:#0f1d3a;text-align:left"></p>
       <button type="button" data-bk-close style="border:0;background:#0f1d3a;color:#fff;border-radius:10px;padding:11px 26px;font:inherit;font-weight:800;cursor:pointer">닫기</button>
     </div>
   </div>
@@ -1131,8 +1142,11 @@ document.addEventListener('click',e=>{
   var URL='https://script.google.com/macros/s/AKfycbza7B4LZn_pgTFH1dGt0aWRwKpgqP6_z9QYIQ-Kcel92D5ATcValpcbCC0VQJRDKkQwsg/exec';
   var w=document.getElementById('bk-wrap'),f=document.getElementById('bk-form'),err=document.getElementById('bk-err'),done=document.getElementById('bk-done');
   function classMode(on){['bk-whenbox','bk-memobox'].forEach(function(id){document.getElementById(id).hidden=on;});document.getElementById('bk-ask').hidden=!on;if(on)f.elements.when.value='';else if(/^\[수/.test(f.memo.value))f.memo.value='';} // 12/15: 수강 신청엔 '희망 상담 시간'·'문의 내용' 칸 없음. 신청 과목·선생님은 숨은 memo 로 그대로 접수됨
+  function payMode(on){document.getElementById('bk-paybox').hidden=!on;if(!on){var r0=f.querySelector('input[name=pay]');if(r0)r0.checked=true;}} // 12/22: 결제 선택은 수강 신청에서만
+  window.bkPayMode=payMode;
+  var PAYNOTE={'카드·간편결제 청구서 희망':'💳 담당자가 확인 후 카카오톡(또는 문자)으로 결제 청구서를 보내 드립니다. 청구서는 「(주)수리딩교육」 이름으로 도착하며, 받으신 화면에서 카드·간편결제로 결제하실 수 있습니다.','계좌이체 안내 희망':'🏦 담당자가 연락드릴 때 입금 계좌를 안내해 드립니다.'};
   function open(campus){
-    classMode(false);
+    classMode(false);payMode(false);document.getElementById('bk-paynote').hidden=true;
     f.hidden=false;done.hidden=true;err.textContent='';if(typeof T0==='string'){document.getElementById('bk-title').textContent=T0;document.querySelector('#bk-wrap .hd span').textContent=S0;f.querySelector('button[type=submit]').textContent='상담 예약 신청하기';}
     if(campus){var r=f.querySelector('input[name=campus][value="'+campus+'"]');if(r)r.checked=true;}
     w.classList.add('on');setTimeout(function(){f.elements.name.focus();},50);
@@ -1162,18 +1176,20 @@ document.addEventListener('click',e=>{
     if(!f.grade.value)return err.textContent='학년을 골라 주세요.';
     if(!/^01[016789]\d{7,8}$/.test(d))return err.textContent='휴대폰 번호를 정확히 적어 주세요.';
     if(!f.agree.checked)return err.textContent='개인정보 수집·이용에 동의해 주세요.';
-    var b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='보내는 중…';
+    var b=f.querySelector('button[type=submit]'),bt=b.textContent;b.disabled=true;b.textContent='보내는 중…';
     var q=new URLSearchParams();
     ['campus','name','grade','school','phone','when','memo','website'].forEach(function(k){var el=f.elements[k];q.append(k,el?(el.value||''):'');});
     q.set('campus',(f.querySelector('input[name=campus]:checked')||{}).value||'');
     q.append('subjects',[].map.call(f.querySelectorAll('input[name=sub]:checked'),function(c){return c.value;}).join(', '));
     q.append('agree','Y');
+    var pv=document.getElementById('bk-paybox').hidden?'':((f.querySelector('input[name=pay]:checked')||{}).value||'');
+    if(pv)q.set('memo',((q.get('memo')||'')+' / 💳 결제: '+pv).slice(0,1000));
     fetch(URL,{method:'POST',body:q}).then(function(r){return r.json();}).then(function(j){
       if(!j.ok)throw new Error(j.error||'접수에 실패했습니다.');
-      document.getElementById('bk-no').textContent=j.no+'번';f.hidden=true;done.hidden=false;f.reset();
+      document.getElementById('bk-no').textContent=j.no+'번';var pn=document.getElementById('bk-paynote');pn.textContent=PAYNOTE[pv]||'';pn.hidden=!PAYNOTE[pv];f.hidden=true;done.hidden=false;f.reset();
       try{if(typeof gtag==='function')gtag('event','booking_submit',{campus:q.get('campus')});}catch(e){}
     }).catch(function(x){err.textContent=(x&&x.message&&x.message.indexOf('fetch')<0?x.message:'접수 중 문제가 생겼습니다.')+' 010-5159-0974으로 문자 주세요.';})
-    .finally(function(){b.disabled=false;b.textContent='상담 예약 신청하기';});
+    .finally(function(){b.disabled=false;b.textContent=bt;});
   });
 })();
 </script>
@@ -1652,7 +1668,7 @@ document.addEventListener('click',e=>{
   function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function enroll(e){
     var memo='[수강 신청] '+e.n+'T '+e.s+' — '+e.w+(e.f1?' · 첫 수업 '+e.f1:'')+' (송도)';
-    if(window.openClassBook){ window.openClassBook(e.b,memo); try{ document.getElementById('bk-title').textContent='수강 신청 — '+e.n+'T '+e.s; document.querySelector('#bk-wrap .hd span').innerHTML='<span style="display:block;font-size:15px;font-weight:800;color:#FFD21F;margin-top:2px">'+(e.f1?'📅 첫 수업 '+e.f1:'📅 12/27(일) 저녁 8시 설명회에서 일정 안내')+'</span><span style="display:block;font-size:14px;font-weight:700;color:#fff">🕘 '+e.w+'</span><span style="display:block;margin-top:4px">남겨 주시면 담당자가 연락드려 안내해 드립니다.</span>'; document.querySelector('#bk-form button[type=submit]').textContent='수강 신청하기'; }catch(err){} }
+    if(window.openClassBook){ window.openClassBook(e.b,memo); if(window.bkPayMode)window.bkPayMode(true); try{ document.getElementById('bk-title').textContent='수강 신청 — '+e.n+'T '+e.s; document.querySelector('#bk-wrap .hd span').innerHTML='<span style="display:block;font-size:15px;font-weight:800;color:#FFD21F;margin-top:2px">'+(e.f1?'📅 첫 수업 '+e.f1:'📅 12/27(일) 저녁 8시 설명회에서 일정 안내')+'</span><span style="display:block;font-size:14px;font-weight:700;color:#fff">🕘 '+e.w+'</span><span style="display:block;margin-top:4px">남겨 주시면 담당자가 연락드려 안내해 드립니다.</span>'; document.querySelector('#bk-form button[type=submit]').textContent='수강 신청하기'; }catch(err){} }
     else window.open('https://doksuri.co.kr/?enroll='+e.k,'_blank');
   }
   // 다른 사이트(김엄마 등)에서 넘어온 ?enroll= 처리
