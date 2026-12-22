@@ -409,6 +409,7 @@ a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]
   <div class="wrap nav">
     <a class="logo" href="#top"><span class="mark">독</span><span>대치독한수능학원<small>DAECHI · SONGDO</small></span></a>
     <nav class="menu" id="menu">
+      <a href="#timetable" class="m-tt">시간표</a>
       <a href="#about">학원소개</a>
       <a href="#songdo">송도 2호관</a>
       <a href="#teachers">강사진</a>
@@ -418,7 +419,7 @@ a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]
       <a href="#programs">프로그램</a>
       <a href="#contact">상담문의</a>
     </nav>
-    <a class="cta" href="#book" data-book="">상담 예약</a>
+    <div class="nav-acts"><a class="cta enr" href="#timetable" data-enroll-open>수강신청</a><a class="cta" href="#book" data-book="">상담 예약</a></div>
     <button class="burger" aria-label="메뉴" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
   </div>
 </header>
@@ -440,6 +441,71 @@ a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]
       <div><dt>수업 방식</dt><dd>소수정예 · 강사 직강</dd></div>
       <div><dt>상담</dt><dd><a href="tel:01051590974">010-5159-0974</a></dd></div>
     </dl>
+  </div>
+</section>
+
+<!-- 2026-12-22 송도 2호관 수업 시간표 (요일순). 시간을 고치면 아래 수강 신청 팝업의 ENR 도 같이 고칠 것 -->
+<style>
+.nav-acts{display:flex;align-items:center;gap:8px;margin-left:auto}
+.menu{margin-left:auto}.menu+.nav-acts{margin-left:26px}
+.cta.enr,.cta.enr:hover{background:#D21F26;border-color:#D21F26;color:#fff;font-weight:800}
+.cta.enr:hover{background:#A8141B;border-color:#A8141B}
+.menu a.m-tt{font-weight:800}
+.menu a,.nav .cta{white-space:nowrap}
+@media(max-width:1280px){.menu{gap:15px;font-size:14px}.logo>span{font-size:19px}.nav .cta{padding:10px 15px}.menu+.nav-acts{margin-left:16px}}
+@media(max-width:1080px){.menu{display:none;position:absolute;top:78px;left:0;right:0;background:#fff;flex-direction:column;gap:0;padding:8px 0;border-bottom:1px solid #E4E4E1;font-size:15px}.menu.open{display:flex}.menu a{padding:12px 20px}.burger{display:block}.nav-acts{margin-right:12px}.menu+.nav-acts{margin-left:auto}}
+@media(max-width:860px){.nav .cta.enr{display:inline-block;padding:9px 14px;font-size:14px}.nav-acts{margin-right:10px}.menu+.nav-acts{margin-left:auto}}
+@media(max-width:420px){.logo>span{font-size:16px}.logo .mark{width:38px;height:38px;font-size:21px}.logo small{display:none}.nav .cta.enr{padding:8px 11px;font-size:13.5px}}
+#timetable{padding:64px 0 72px;background:#fff;scroll-margin-top:78px}
+#timetable .tt-hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;margin-bottom:22px}
+#timetable h2{font-family:"Noto Sans KR",sans-serif;font-weight:900;font-size:34px;letter-spacing:-.02em;color:#111214;line-height:1.25;margin:0}
+#timetable .tt-sub{color:#6A6D72;font-size:15px;margin-top:6px}
+#timetable .tt-all{background:#D21F26;color:#fff;font-weight:800;font-size:15px;padding:12px 22px;border:0;cursor:pointer;font-family:inherit}
+#timetable .tt-all:hover{background:#A8141B}
+#timetable table{width:100%;border-collapse:collapse;border-top:2px solid #111214;font-size:16px;color:#111214}
+#timetable th{font-size:13px;font-weight:700;color:#6A6D72;text-align:left;padding:12px 10px;border-bottom:1px solid #E4E4E1;background:#F7F7F5}
+#timetable td{padding:15px 10px;border-bottom:1px solid #E4E4E1;vertical-align:middle;line-height:1.45}
+#timetable .d{font-weight:900;font-size:18px;white-space:nowrap}
+#timetable .tm{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+#timetable .sj{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#EEF0F4;color:#1B2B6B;white-space:nowrap}
+#timetable .sj.so{background:#FFF1E0;color:#A85400}#timetable .sj.sc{background:#E4F4EA;color:#17693A}
+#timetable .tn{font-weight:800}#timetable .nt{display:block;font-size:13px;color:#6A6D72;font-weight:500}
+#timetable .f1{color:#C21A21;font-weight:700;font-size:14.5px;white-space:nowrap}
+#timetable td:last-child{text-align:right}
+#timetable .go{background:#fff;border:1px solid #D21F26;color:#D21F26;font-weight:800;font-size:14px;padding:8px 14px;cursor:pointer;white-space:nowrap;font-family:inherit}
+#timetable .go:hover{background:#D21F26;color:#fff}
+#timetable .tt-ft{margin-top:14px;font-size:13.5px;color:#6A6D72;line-height:1.7}
+@media(max-width:760px){
+  #timetable{padding:44px 0 52px}#timetable h2{font-size:26px}
+  #timetable thead{display:none}#timetable table{border-top:2px solid #111214}
+  #timetable tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:14px 2px;border-bottom:1px solid #E4E4E1}
+  #timetable td{padding:0;border:0}
+  #timetable td.c-d{grid-column:1}#timetable td.c-t{grid-column:2}#timetable td.c-g{grid-column:3;grid-row:1/span 2}
+  #timetable td.c-s{grid-column:1/span 2}#timetable td.c-f{grid-column:1/span 3}
+  #timetable .tn{margin-left:6px}#timetable .nt{display:inline;margin-left:6px}
+}
+</style>
+<section id="timetable">
+  <div class="wrap">
+    <div class="tt-hd">
+      <div><h2>송도 2호관 수업 시간표</h2><p class="tt-sub">2028 수능 대비 · 대치 1타 강사 현장 강의 · 과목별로 골라 신청하실 수 있습니다.</p></div>
+      <button type="button" class="tt-all" data-enroll-open>수강신청 하기</button>
+    </div>
+    <table>
+      <thead><tr><th>요일</th><th>시간</th><th>과목 · 선생님</th><th>첫 수업</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="c-d"><span class="d">월</span></td><td class="c-t"><span class="tm">18:30 - 21:30</span></td><td class="c-s"><span class="sj sc">과학탐구 · 통합과학</span> <span class="tn">홍진수T</span></td><td class="c-f"><span class="f1">12/28(월)</span></td><td class="c-g"><button type="button" class="go" data-enroll="hong">수강신청</button></td></tr>
+        <tr><td class="c-d"><span class="d">목</span></td><td class="c-t"><span class="tm">19:00 - 22:00</span></td><td class="c-s"><span class="sj">영어</span> <span class="tn">함정민T</span></td><td class="c-f"><span class="f1">1/7(목)</span></td><td class="c-g"><button type="button" class="go" data-enroll="jung">수강신청</button></td></tr>
+        <tr><td class="c-d"><span class="d">금</span></td><td class="c-t"><span class="tm">18:30 - 21:30</span></td><td class="c-s"><span class="sj">수학</span> <span class="tn">권현석T</span></td><td class="c-f"><span class="f1">1/1(금)</span></td><td class="c-g"><button type="button" class="go" data-enroll="kwon">수강신청</button></td></tr>
+        <tr><td class="c-d"><span class="d">토</span></td><td class="c-t"><span class="tm">09:30 - 12:30</span></td><td class="c-s"><span class="sj">국어</span> <span class="tn">류성훈T</span></td><td class="c-f"><span class="f1">12/26(토)</span></td><td class="c-g"><button type="button" class="go" data-enroll="ryu">수강신청</button></td></tr>
+        <tr><td class="c-d"><span class="d">토</span></td><td class="c-t"><span class="tm">19:00 - 22:00</span></td><td class="c-s"><span class="sj so">사회탐구 · 통합사회</span> <span class="tn">이예섭T</span><span class="nt">토·일 반 중 하나 선택</span></td><td class="c-f"><span class="f1">12/26(토)</span></td><td class="c-g"><button type="button" class="go" data-enroll="lee">수강신청</button></td></tr>
+        <tr><td class="c-d"><span class="d">일</span></td><td class="c-t"><span class="tm">09:30 - 12:30</span></td><td class="c-s"><span class="sj so">사회탐구 · 통합사회</span> <span class="tn">이예섭T</span><span class="nt">토·일 반 중 하나 선택</span></td><td class="c-f"><span class="f1">12/27(일)</span></td><td class="c-g"><button type="button" class="go" data-enroll="lee">수강신청</button></td></tr>
+        <tr><td class="c-d"><span class="d">일</span></td><td class="c-t"><span class="tm">14:00 - 17:00</span></td><td class="c-s"><span class="sj">수학</span> <span class="tn">신연우T</span><span class="nt">확통특강</span></td><td class="c-f"><span class="nt">신청 시 안내</span></td><td class="c-g"><button type="button" class="go" data-enroll="shin">수강신청</button></td></tr>
+        <tr><td class="c-d"><span class="d">일</span></td><td class="c-t"><span class="tm">19:00 - 22:00</span></td><td class="c-s"><span class="sj">수학</span> <span class="tn">신연우T</span></td><td class="c-f"><span class="f1">12/27(일)</span></td><td class="c-g"><button type="button" class="go" data-enroll="shin">수강신청</button></td></tr>
+        <tr><td class="c-d"><span class="d">특강</span></td><td class="c-t"><span class="tm">겨울방학 12주</span></td><td class="c-s"><span class="sj sc">과학탐구 · 통합과학</span> <span class="tn">최한근T</span><span class="nt">집중 특강</span></td><td class="c-f"><span class="nt">12/27(일) 20:00 설명회에서 일정 안내</span></td><td class="c-g"><button type="button" class="go" data-enroll="choi">수강신청</button></td></tr>
+      </tbody>
+    </table>
+    <p class="tt-ft">장소: 송도센트럴파크점(맥도날드) 건물 6층 · 수강 문의 <a href="tel:01064635830" style="color:#111214;font-weight:700">010-6463-5830</a><br>대치 본관 시간표는 상담 예약을 남겨 주시면 안내해 드립니다.</p>
   </div>
 </section>
 
@@ -1103,10 +1169,10 @@ document.addEventListener('click',e=>{
           <select id="bk-grade" name="grade" required><option value="">선택</option><option>예비고1</option><option>고1</option><option>고2</option><option>고3</option><option>N수</option><option>기타</option></select></div>
       </div>
       <label for="bk-school">학교</label><input id="bk-school" type="text" name="school" maxlength="40" placeholder="예: 송도고">
-      <label for="bk-phone">연락처 (학생 또는 학부모) <i>*</i></label><input id="bk-phone" type="tel" name="phone" maxlength="13" inputmode="numeric" placeholder="010-0000-0000" required>
+      <label for="bk-phone" id="bk-phonelbl">연락처 (학생 또는 학부모) <i>*</i></label><input id="bk-phone" type="tel" name="phone" maxlength="13" inputmode="numeric" placeholder="010-0000-0000" required>
       <label>희망 과목</label>
       <div class="chk">
-        <label><input type="checkbox" name="sub" value="국어"> 국어</label><label><input type="checkbox" name="sub" value="수학"> 수학</label><label><input type="checkbox" name="sub" value="영어"> 영어</label><label><input type="checkbox" name="sub" value="탐구"> 탐구</label><label><input type="checkbox" name="sub" value="논술"> 논술</label>
+        <label><input type="checkbox" name="sub" value="국어"> 국어</label><label><input type="checkbox" name="sub" value="수학"> 수학</label><label><input type="checkbox" name="sub" value="영어"> 영어</label><label><input type="checkbox" name="sub" value="사회탐구"> 사회탐구</label><label><input type="checkbox" name="sub" value="과학탐구"> 과학탐구</label><label><input type="checkbox" name="sub" value="논술"> 논술</label>
       </div>
       <div id="bk-whenbox"><label for="bk-when">희망 상담 시간</label><input id="bk-when" type="text" name="when" maxlength="100" placeholder="예: 평일 저녁 7시 이후, 토요일 오전"></div>
       <div id="bk-memobox"><label for="bk-memo">문의 내용</label><textarea id="bk-memo" name="memo" maxlength="1000" placeholder="현재 성적, 궁금한 점 등을 자유롭게 적어 주세요."></textarea></div>
@@ -1141,7 +1207,8 @@ document.addEventListener('click',e=>{
 (function(){
   var URL='https://script.google.com/macros/s/AKfycbza7B4LZn_pgTFH1dGt0aWRwKpgqP6_z9QYIQ-Kcel92D5ATcValpcbCC0VQJRDKkQwsg/exec';
   var w=document.getElementById('bk-wrap'),f=document.getElementById('bk-form'),err=document.getElementById('bk-err'),done=document.getElementById('bk-done');
-  function classMode(on){['bk-whenbox','bk-memobox'].forEach(function(id){document.getElementById(id).hidden=on;});document.getElementById('bk-ask').hidden=!on;if(on)f.elements.when.value='';else if(/^\[수/.test(f.memo.value))f.memo.value='';} // 12/15: 수강 신청엔 '희망 상담 시간'·'문의 내용' 칸 없음. 신청 과목·선생님은 숨은 memo 로 그대로 접수됨
+  var PM=false,PL0=document.getElementById('bk-phonelbl').innerHTML; // 12/22: 수강·수업 신청은 학부모 번호만 받음
+  function classMode(on){['bk-whenbox','bk-memobox'].forEach(function(id){document.getElementById(id).hidden=on;});document.getElementById('bk-ask').hidden=!on;PM=on;document.getElementById('bk-phonelbl').innerHTML=on?'학부모 연락처 <i>*</i> <span style="font-weight:500;color:#6b7280">(학생 번호 말고 학부모님 번호)</span>':PL0;if(on)f.elements.when.value='';else if(/^\[수/.test(f.memo.value))f.memo.value='';} // 12/15: 수강 신청엔 '희망 상담 시간'·'문의 내용' 칸 없음. 신청 과목·선생님은 숨은 memo 로 그대로 접수됨
   function payMode(on){document.getElementById('bk-paybox').hidden=!on;if(!on){var r0=f.querySelector('input[name=pay]');if(r0)r0.checked=true;}} // 12/22: 결제 선택은 수강 신청에서만
   window.bkPayMode=payMode;
   var PAYNOTE={'카드·간편결제 청구서 희망':'💳 담당자가 확인 후 카카오톡(또는 문자)으로 결제 청구서를 보내 드립니다. 청구서는 「(주)수리딩교육」 이름으로 도착하며, 받으신 화면에서 카드·간편결제로 결제하실 수 있습니다.','계좌이체 안내 희망':'🏦 담당자가 연락드릴 때 입금 계좌를 안내해 드립니다.'};
@@ -1174,7 +1241,7 @@ document.addEventListener('click',e=>{
     var d=f.phone.value.replace(/\D/g,'');
     if(!f.elements.name.value.trim())return err.textContent='학생 이름을 적어 주세요.';
     if(!f.grade.value)return err.textContent='학년을 골라 주세요.';
-    if(!/^01[016789]\d{7,8}$/.test(d))return err.textContent='휴대폰 번호를 정확히 적어 주세요.';
+    if(!/^01[016789]\d{7,8}$/.test(d))return err.textContent=(PM?'학부모님 ':'')+'휴대폰 번호를 정확히 적어 주세요.';
     if(!f.agree.checked)return err.textContent='개인정보 수집·이용에 동의해 주세요.';
     var b=f.querySelector('button[type=submit]'),bt=b.textContent;b.disabled=true;b.textContent='보내는 중…';
     var q=new URLSearchParams();
@@ -1661,9 +1728,9 @@ document.addEventListener('click',e=>{
     {k:'kwon',w:'매주 금 18:30 - 21:30',f1:'1/1(금) 18:30',n:'권현석',s:'수학',b:'수학',p:'권현석',t:'킬러도 개념으로 뚫는다'},
     {k:'shin',w:'매주 일 19:00 - 22:00 · 확통특강 일 14:00 - 17:00',f1:'12/27(일) 19:00',n:'신연우',s:'수학',b:'수학',p:'신연우',t:'만점을 당연하게, 하방은 92점'},
     {k:'jung',w:'매주 목 19:00 - 22:00',f1:'1/7(목) 19:00',n:'함정민',s:'영어',b:'영어',p:'정민',t:'듣다 보니 1등급, 최소 투자 최대 효과'},
-    {k:'lee',w:'매주 토 19:00 - 22:00 또는 일 09:30 - 12:30 (둘 중 하나 선택)',f1:'12/26(토) 19:00 또는 12/27(일) 09:30',n:'이예섭',s:'통합사회',b:'탐구',p:'이예섭',t:'강남대성학원 연속 강의평가 1위'},
-    {k:'hong',w:'매주 월 18:30 - 21:30',f1:'12/28(월) 18:30',n:'홍진수',s:'통합과학',b:'탐구',p:'홍진수',t:'공부는 가볍게, 성적은 확실하게'},
-    {k:'choi',w:'겨울방학 12주 집중 특강',f1:'',n:'최한근',s:'통합과학',b:'탐구',p:'최한근',t:'통합과학, 시작부터 전략적으로'}
+    {k:'lee',w:'매주 토 19:00 - 22:00 또는 일 09:30 - 12:30 (둘 중 하나 선택)',f1:'12/26(토) 19:00 또는 12/27(일) 09:30',n:'이예섭',s:'통합사회',b:'사회탐구',p:'이예섭',t:'강남대성학원 연속 강의평가 1위'},
+    {k:'hong',w:'매주 월 18:30 - 21:30',f1:'12/28(월) 18:30',n:'홍진수',s:'통합과학',b:'과학탐구',p:'홍진수',t:'공부는 가볍게, 성적은 확실하게'},
+    {k:'choi',w:'겨울방학 12주 집중 특강',f1:'',n:'최한근',s:'통합과학',b:'과학탐구',p:'최한근',t:'통합과학, 시작부터 전략적으로'}
   ];
   function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function enroll(e){
@@ -1693,10 +1760,16 @@ document.addEventListener('click',e=>{
 
   var _d=new Date(), today=_d.getFullYear()+'-'+(_d.getMonth()+1)+'-'+_d.getDate(), hide=null;
   try{hide=localStorage.getItem('tpHide');}catch(err){}
-  if(now>END || hide===today) return;
-  if(free.length) fEl.classList.add('on');
-  eEl.classList.add('on');
-  wrap.style.display='flex';
+  if(!(now>END || hide===today)){
+    if(free.length) fEl.classList.add('on');
+    eEl.classList.add('on');
+    wrap.style.display='flex';
+  }
+  // 12/22: 맨 위 빨간 「수강신청」·시간표 버튼 — 팝업을 닫았어도 언제든 다시 열림
+  document.addEventListener('click',function(ev){
+    var g=ev.target.closest('[data-enroll]'); if(g){ ev.preventDefault(); var k=g.getAttribute('data-enroll'); ENR.forEach(function(e){ if(e.k===k){ hideAll(); enroll(e); } }); return; }
+    var o=ev.target.closest('[data-enroll-open]'); if(o){ ev.preventDefault(); var m=document.getElementById('menu'); if(m)m.classList.remove('open'); fEl.classList.remove('on'); eEl.classList.add('on'); wrap.style.display='flex'; wrap.scrollTop=0; }
+  });
   function sync(){ if(!fEl.classList.contains('on') && !eEl.classList.contains('on')) wrap.style.display='none'; }
   function hideAll(){ fEl.classList.remove('on'); eEl.classList.remove('on'); wrap.style.display='none'; }
   [].forEach.call(wrap.querySelectorAll('.tp'),function(card){
