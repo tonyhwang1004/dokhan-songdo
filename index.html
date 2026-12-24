@@ -541,6 +541,10 @@ a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]
       <div class="tt__row"><span class="tt__day">특강</span><span class="tt__time">겨울방학 12주</span>
         <div class="tt__subj"><small>통합과학</small><b>최한근 T</b><em>집중 특강</em></div>
         <span class="tt__start tt__start--note">12/27 (일) 20:00<br>설명회에서 일정 안내</span><a class="tt__apply" href="#timetable" data-enroll="choi">수강신청</a></div>
+
+      <div class="tt__row"><span class="tt__day">논술</span><span class="tt__time">소수정예 2개 반</span>
+        <div class="tt__subj"><small>수리논술</small><b>이창환 T</b><em>1:1 첨삭 · 반별 5명 정원</em></div>
+        <span class="tt__start tt__start--note">접수 중<br>신청 후 일정 안내</span><a class="tt__apply" href="#timetable" data-enroll="nonsul">수강신청</a></div>
     </div>
 
     <div class="tt__foot">
@@ -1065,7 +1069,7 @@ const T=[
  {n:'김광수',s:'국어',c:['서울대학교 국어국문학과 박사','전) 시대인재','시대인재 국어 모의고사 출제 · 검수','『청산 약술국어해설집』']},
  {n:'김호랑',s:'국어',t:'언어와 매체',c:['서울대학교 국어교육과 졸업','현) 메가스터디 러셀 강남 강사','현) 대치 독수리 의대관 강사','교재 『문법 초석』 집필 및 강의 활용','수능 · 내신 대비 주관식 테스트 / 피드백','24 · 25 · 26학년도 수능 언어와 매체 100% 적중','25 · 26학년도 6평, 24 · 26학년도 9평 언매 적중']},
  {n:'백나경',s:'국어',c:['서울대학교 국어국문학과 졸업','재종 고3·N수 학생별 취약점 분석을 통한 단기간 성적 향상','학교별 내신 지도']},
- {n:'이창환',s:'수학',c:['서울대학교 수학과','현) 아폴론교육 · 명인학원 · 미래탐구학원','『고수수학』 시리즈','『서울대 수학 심층 해설집』 (조합 · 기하)']},
+ {n:'이창환',s:'수학',t:'수학 · 수리논술',c:['서울대학교 수학과','현) 아폴론교육 · 명인학원 · 미래탐구학원','『고수수학』 시리즈','『서울대 수학 심층 해설집』 (조합 · 기하)']},
  {n:'김병우',s:'수학',c:['고려대학교 수학교육과','대치 시대인재']},
  {n:'김준교',s:'수학',c:['서울과학고등학교 졸업','KAIST 졸업']},
  {n:'안태영',s:'수학',c:['세종과학고등학교','KAIST 수리과학 · 물리 복수전공 졸업','고3 · N수생 중심의 수능 전문 강의']},
@@ -1770,12 +1774,13 @@ document.addEventListener('click',e=>{
     {k:'jung',w:'매주 목 19:00 - 22:00',f1:'1/7(목) 19:00',n:'함정민',s:'영어',b:'영어',p:'정민',t:'듣다 보니 1등급, 최소 투자 최대 효과'},
     {k:'lee',w:'매주 토 19:00 - 22:00 또는 일 09:30 - 12:30 (둘 중 하나 선택)',f1:'12/26(토) 19:00 또는 12/27(일) 09:30',n:'이예섭',s:'통합사회',b:'사회탐구',p:'이예섭',t:'강남대성학원 연속 강의평가 1위'},
     {k:'hong',w:'매주 월 18:30 - 21:30',f1:'12/28(월) 18:30',n:'홍진수',s:'통합과학',b:'과학탐구',p:'홍진수',t:'공부는 가볍게, 성적은 확실하게'},
-    {k:'choi',w:'겨울방학 12주 집중 특강',f1:'',n:'최한근',s:'통합과학',b:'과학탐구',p:'최한근',t:'통합과학, 시작부터 전략적으로'}
+    {k:'choi',w:'겨울방학 12주 집중 특강',f1:'',n:'최한근',s:'통합과학',b:'과학탐구',p:'최한근',t:'통합과학, 시작부터 전략적으로'},
+    {k:'nonsul',w:'1:1 첨삭 소수정예 · 반별 5명 정원 (2개 반)',f1:'',fn:'접수 중 · 신청하시면 수업 일정을 안내해 드립니다',nopay:1,n:'이창환',s:'수리논술',b:'논술',p:'이창환',t:'서울대 수학과 · 1:1 첨삭 소수정예'}
   ];
   function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function enroll(e){
     var memo='[수강 신청] '+e.n+'T '+e.s+' — '+e.w+(e.f1?' · 첫 수업 '+e.f1:'')+' (송도)';
-    if(window.openClassBook){ window.openClassBook(e.b,memo); if(window.bkPayMode)window.bkPayMode(true); try{ document.getElementById('bk-title').textContent='수강 신청 — '+e.n+'T '+e.s; document.querySelector('#bk-wrap .hd span').innerHTML='<span style="display:block;font-size:15px;font-weight:800;color:#FFD21F;margin-top:2px">'+(e.f1?'📅 첫 수업 '+e.f1:'📅 12/27(일) 저녁 8시 설명회에서 일정 안내')+'</span><span style="display:block;font-size:14px;font-weight:700;color:#fff">🕘 '+e.w+'</span><span style="display:block;margin-top:4px">남겨 주시면 담당자가 연락드려 안내해 드립니다.</span>'; document.querySelector('#bk-form button[type=submit]').textContent='수강 신청하기'; }catch(err){} }
+    if(window.openClassBook){ window.openClassBook(e.b,memo); if(window.bkPayMode)window.bkPayMode(!e.nopay); try{ document.getElementById('bk-title').textContent='수강 신청 — '+e.n+'T '+e.s; document.querySelector('#bk-wrap .hd span').innerHTML='<span style="display:block;font-size:15px;font-weight:800;color:#FFD21F;margin-top:2px">'+(e.f1?'📅 첫 수업 '+e.f1:'📅 '+(e.fn||'12/27(일) 저녁 8시 설명회에서 일정 안내'))+'</span><span style="display:block;font-size:14px;font-weight:700;color:#fff">🕘 '+e.w+'</span><span style="display:block;margin-top:4px">남겨 주시면 담당자가 연락드려 안내해 드립니다.</span>'; document.querySelector('#bk-form button[type=submit]').textContent='수강 신청하기'; }catch(err){} }
     else window.open('https://doksuri.co.kr/?enroll='+e.k,'_blank');
   }
   // 다른 사이트(김엄마 등)에서 넘어온 ?enroll= 처리
