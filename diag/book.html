@@ -13,7 +13,7 @@
 <script src="config.js"></script>
 <script>
 var SUBJ=null, app=document.getElementById('app');
-var S={form:{name:'',school:'',grade:'고1',phone:'',pphone:'',agree:false}, pick:{}, err:'', busy:false, done:null};
+var S={form:{name:'',school:'',grade:'고3',phone:'',pphone:'',agree:false}, pick:{}, err:'', busy:false, done:null};
 function digits(v){ return String(v||'').replace(/\D/g,''); }
 function view(){
   if(S.done){
@@ -24,10 +24,10 @@ function view(){
       (S.done.some(function(r){return r.st!=='ok'&&r.st!=='dup';})?'<div class="row"><button class="btn" data-act="again">다른 시간 다시 고르기</button></div>':'')+'</section>';
   }
   var f=S.form;
-  var info='<section class="card"><h2>진단평가 시간 신청</h2><p class="sub">국어·영어·수학을 과목별로 따로 신청합니다. 볼 과목만 원하는 날짜와 시간을 하나씩 고르세요.</p><div class="fields">'+
+  var info='<section class="card"><h2>진단평가 시간 신청</h2><p class="sub">고3·N수만 신청할 수 있습니다. 국어·영어·수학을 과목별로 따로 신청합니다. 볼 과목만 원하는 날짜와 시간을 하나씩 고르세요.</p><div class="fields">'+
     '<label class="f">학생 이름<input id="f-name" autocomplete="off" maxlength="20" value="'+esc(f.name)+'" placeholder="홍길동"></label>'+
     '<label class="f">학교<input id="f-school" autocomplete="off" maxlength="30" value="'+esc(f.school)+'" placeholder="○○고등학교"></label>'+
-    '<label class="f">학년<select id="f-grade">'+['중1','중2','중3','고1','고2','고3','N수'].map(function(g){return '<option'+(g===f.grade?' selected':'')+'>'+g+'</option>';}).join('')+'</select></label>'+
+    '<label class="f">학년<select id="f-grade">'+['고3','N수'].map(function(g){return '<option'+(g===f.grade?' selected':'')+'>'+g+'</option>';}).join('')+'</select></label>'+
     '<label class="f">학생 휴대폰<input id="f-phone" type="tel" inputmode="numeric" autocomplete="off" maxlength="13" value="'+esc(f.phone)+'" placeholder="01012345678"></label>'+
     '<label class="f">학부모 휴대폰 (선택)<input id="f-pphone" type="tel" inputmode="numeric" autocomplete="off" maxlength="13" value="'+esc(f.pphone)+'" placeholder="01012345678"></label>'+
     '</div></section>';
