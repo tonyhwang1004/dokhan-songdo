@@ -12,8 +12,14 @@
 <div class="wrap" id="app"><section class="card center">불러오는 중입니다…</section></div>
 <script src="config.js"></script>
 <script>
-var SUBJ=null, app=document.getElementById('app');
-var S={form:{name:'',school:'',grade:'고3',phone:'',pphone:'',agree:false}, pick:{}, err:'', busy:false, done:null};
+var SUBJ=null, RAW=[], app=document.getElementById('app');
+var S={form:{name:'',school:'',grade:'예비고3',phone:'',pphone:'',agree:false}, pick:{}, err:'', busy:false, done:null};
+function group(list){ var g=[], by={};   // 선생님 이름은 빼고 과목으로 묶는다(수학 두 분 → 수학 하나)
+  list.forEach(function(x){ var s=String(x.name).split(' · ')[0], o=by[s]; if(!o){ o=by[s]={name:s,names:[],slots:[]}; g.push(o); } o.names.push(x.name);
+    x.slots.forEach(function(sl){ var e=o.slots.filter(function(y){return y.d===sl.d&&y.t===sl.t;})[0];
+      if(!e) o.slots.push({d:sl.d,t:sl.t,memo:sl.memo,full:sl.full,left:sl.left,names:[x.name]});
+      else { e.names.push(x.name); e.full=e.full&&sl.full; e.left=(e.left<0||sl.left<0)?-1:e.left+sl.left; } }); });
+  return g; }
 function digits(v){ return String(v||'').replace(/\D/g,''); }
 function view(){
   if(S.done){
@@ -24,28 +30,29 @@ function view(){
       (S.done.some(function(r){return r.st!=='ok'&&r.st!=='dup';})?'<div class="row"><button class="btn" data-act="again">다른 시간 다시 고르기</button></div>':'')+'</section>';
   }
   var f=S.form;
-  var info='<section class="card"><h2>진단평가 시간 신청</h2><p class="sub">고3·N수만 신청할 수 있습니다. 국어·영어·수학을 과목별로 따로 신청합니다. 볼 과목만 원하는 날짜와 시간을 하나씩 고르세요.</p><div class="fields">'+
+  var info='<section class="card"><h2>진단평가 시간 신청</h2><p class="sub">예비 고3·N수만 신청할 수 있습니다. 원하는 과목만 신청해도 됩니다.</p><div class="how"><b>신청 방법</b><ol><li>위 시간표에서 시험 볼 날짜와 시간을 확인합니다.</li><li>아래에 이름·학교·학년·휴대폰 번호를 적습니다.</li><li>과목마다 원하는 날짜의 <b>시간 버튼을 하나씩</b> 누릅니다. (안 볼 과목은 그냥 둡니다)</li><li>맨 아래 동의에 체크하고 <b>「신청하기」</b>를 누릅니다.</li><li>「신청 완료」가 보이면 끝입니다.</li></ol></div><div class="fields">'+
     '<label class="f">학생 이름<input id="f-name" autocomplete="off" maxlength="20" value="'+esc(f.name)+'" placeholder="홍길동"></label>'+
     '<label class="f">학교<input id="f-school" autocomplete="off" maxlength="30" value="'+esc(f.school)+'" placeholder="○○고등학교"></label>'+
-    '<label class="f">학년<select id="f-grade">'+['고3','N수'].map(function(g){return '<option'+(g===f.grade?' selected':'')+'>'+g+'</option>';}).join('')+'</select></label>'+
+    '<label class="f">학년<select id="f-grade">'+[['예비고3','예비 고3'],['N수','N수']].map(function(g){return '<option value="'+g[0]+'"'+(g[0]===f.grade?' selected':'')+'>'+g[1]+'</option>';}).join('')+'</select></label>'+
     '<label class="f">학생 휴대폰<input id="f-phone" type="tel" inputmode="numeric" autocomplete="off" maxlength="13" value="'+esc(f.phone)+'" placeholder="01012345678"></label>'+
     '<label class="f">학부모 휴대폰 (선택)<input id="f-pphone" type="tel" inputmode="numeric" autocomplete="off" maxlength="13" value="'+esc(f.pphone)+'" placeholder="01012345678"></label>'+
     '</div></section>';
   var cards=SUBJ.map(function(sb){
     var days=[], by={}; sb.slots.forEach(function(sl){ if(!by[sl.d]){ by[sl.d]=[]; days.push(sl.d); } by[sl.d].push(sl); });
     var cur=S.pick[sb.name];
-    return '<section class="card"><div class="subjhead"><h2>'+esc(sb.name)+'</h2><span class="pill '+(cur?'p-new':'p-none')+'">'+(cur?esc(cur.d)+' '+esc(cur.t)+' 선택':'신청 안 함')+'</span></div>'+
+    return '<section class="card"><div class="subjhead"><h2>'+esc(sb.name)+'</h2><span class="pill '+(cur?'p-new':'p-none')+'">'+(cur?esc(cur.d)+' '+esc(cur.t)+' 선택':'선택 안 함')+'</span></div>'+
       days.map(function(d){ return '<div class="slotday"><b>'+esc(d)+'</b>'+by[d].map(function(sl){
         var on=cur&&cur.d===sl.d&&cur.t===sl.t;
         return '<button class="slot" data-act="slot" data-s="'+esc(sb.name)+'" data-d="'+esc(sl.d)+'" data-t="'+esc(sl.t)+'" aria-pressed="'+!!on+'"'+(sl.full?' disabled':'')+'>'+esc(sl.t)+'<small>'+(sl.full?'마감':sl.left>=0?'남은 자리 '+sl.left:(sl.memo?esc(sl.memo):'신청 가능'))+(sl.memo&&!sl.full&&sl.left>=0?' · '+esc(sl.memo):'')+'</small></button>'; }).join('')+'</div>'; }).join('')+'</section>';
   }).join('');
   if(!SUBJ.length) cards='<section class="card center">아직 열린 평가 시간이 없습니다. 조금 뒤에 다시 확인해 주세요.</section>';
-  var n=Object.keys(S.pick).length;
+  var picked=SUBJ.filter(function(sb){return S.pick[sb.name];}).map(function(sb){var p=S.pick[sb.name];return '<div><b>'+esc(sb.name)+'</b><span>'+esc(p.d)+' '+esc(p.t)+'</span></div>';}).join('');
   var foot=SUBJ.length?'<section class="card"><label class="agree"><input type="checkbox" id="f-agree"'+(f.agree?' checked':'')+'><span>이름·학교·학년·연락처를 진단평가 일정 안내와 결과 상담에 쓰는 데 동의합니다.</span></label>'+
-    (S.err?'<div class="err">'+esc(S.err)+'</div>':'')+'<div class="row"><button class="btn" data-act="send"'+(S.busy?' disabled':'')+'>'+(S.busy?'신청하는 중…':n?n+'과목 신청하기':'신청하기')+'</button></div></section>':'';
+    '<div class="mysel"><b class="lbl">내가 고른 시간</b>'+(picked?'<div class="res">'+picked+'</div>':'<p class="sub">아직 고른 시간이 없습니다. 위에서 시간 버튼을 눌러 주세요.</p>')+'</div>'+
+    (S.err?'<div class="err">'+esc(S.err)+'</div>':'')+'<div class="row"><button class="btn" data-act="send"'+(S.busy?' disabled':'')+'>'+(S.busy?'신청하는 중…':'신청하기')+'</button></div></section>':'';
   return info+cards+foot;
 }
-function render(){ app.innerHTML='<header class="top"><div class="brand"><b>진단평가 시간 신청</b><span>대치독한수능학원 송도</span></div></header>'+view(); }
+function render(){ app.innerHTML='<header class="top"><div class="brand"><b>진단평가 시간 신청</b><span>대치독한수능학원 송도</span></div></header><img class="tt" src="timetable.webp" width="1600" height="2000" alt="진단평가 날짜별 전체 시간표 (12월 27일~31일)">'+view(); }
 function keep(fn){ var y=window.scrollY; fn(); window.scrollTo(0,y); }
 function send(){
   var f=S.form; f.name=f.name.trim();
@@ -58,10 +65,15 @@ function send(){
   var out=[], i=0;
   (function next(){
     if(i>=names.length){ S.busy=false; S.done=out; out.forEach(function(r){ if(r.st==='ok'||r.st==='dup') delete S.pick[r.subj]; }); render(); return window.scrollTo(0,0); }
-    var nm=names[i++], p=S.pick[nm];
-    diagPost({a:'book',name:f.name,school:f.school,grade:f.grade,phone:digits(f.phone),pphone:digits(f.pphone),subj:nm,d:p.d,t:p.t}).then(function(r){
-      out.push(r.ok?{subj:nm,d:p.d,t:p.t,st:'ok'}:r.err==='dup'?{subj:nm,d:r.d||p.d,t:r.t||p.t,st:'dup'}:{subj:nm,d:p.d,t:p.t,st:/^(full|gone|busy)$/.test(r.err)?r.err:'err'}); next();
-    }).catch(function(){ out.push({subj:nm,d:p.d,t:p.t,st:'err'}); next(); });
+    var nm=names[i++], p=S.pick[nm], sb=SUBJ.filter(function(x){return x.name===nm;})[0], sl=sb&&sb.slots.filter(function(x){return x.d===p.d&&x.t===p.t;})[0];
+    var tn=sl?sl.names.slice():[], k=0, got=[], rd=p.d, rt=p.t;
+    (function one(){
+      if(k>=tn.length){ var st=!got.length?'err':got.indexOf('ok')>=0?'ok':got.indexOf('dup')>=0?'dup':got[0]; out.push({subj:nm,d:st==='dup'?rd:p.d,t:st==='dup'?rt:p.t,st:st}); return next(); }
+      var first=k===0;
+      diagPost({a:'book',name:f.name,school:f.school,grade:f.grade,phone:digits(f.phone),pphone:digits(f.pphone),subj:tn[k++],d:p.d,t:p.t,quiet:first?0:1}).then(function(r){
+        if(r.ok) got.push('ok'); else if(r.err==='dup'){ got.push('dup'); rd=r.d||rd; rt=r.t||rt; } else got.push(/^(full|gone|busy)$/.test(r.err)?r.err:'err'); one();
+      }).catch(function(){ got.push('err'); one(); });
+    })();
   })();
 }
 app.addEventListener('click',function(ev){
@@ -74,7 +86,7 @@ app.addEventListener('input',function(ev){ var el=ev.target, f=S.form;
   if(el.id==='f-name') f.name=el.value; else if(el.id==='f-school') f.school=el.value; else if(el.id==='f-grade') f.grade=el.value;
   else if(el.id==='f-phone') f.phone=el.value; else if(el.id==='f-pphone') f.pphone=el.value; else if(el.id==='f-agree') f.agree=el.checked; });
 function load(){
-  fetch(DIAG_API+'?a=slots').then(function(r){return r.json();}).then(function(r){ if(!r.ok) throw 0; SUBJ=r.subjects||[];
+  fetch(DIAG_API+'?a=slots').then(function(r){return r.json();}).then(function(r){ if(!r.ok) throw 0; RAW=r.subjects||[]; SUBJ=group(RAW);
     Object.keys(S.pick).forEach(function(nm){ var p=S.pick[nm], sb=SUBJ.filter(function(x){return x.name===nm;})[0], sl=sb&&sb.slots.filter(function(x){return x.d===p.d&&x.t===p.t;})[0]; if(!sl||sl.full) delete S.pick[nm]; });   // 마감·없어진 선택은 지움
     render(); })
   .catch(function(){ app.innerHTML='<section class="card center"><b>평가 시간을 불러오지 못했습니다.</b><span>인터넷 연결을 확인해 주세요.</span><button class="btn" id="retry">다시 시도</button></section>'; document.getElementById('retry').onclick=function(){ app.innerHTML='<section class="card center">불러오는 중입니다…</section>'; load(); }; });
