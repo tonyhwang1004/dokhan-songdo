@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>진단평가 답안 입력 | 대치독한수능학원</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="diag.css">
+</head>
+<body>
+<div class="wrap" id="app"><section class="card center">불러오는 중입니다…</section></div>
+<script src="config.js"></script>
+<script>
+var EXAM=null, TITLE='진단평가', KEY='dokhan-diag-v1';
+var S={step:'info', form:{name:'',school:'',grade:'고1',p4:''}, subj:null, ans:{}, sub:{}, ask:false, err:'', busy:false};
+try{ var sv=JSON.parse(localStorage.getItem(KEY)||'null'); if(sv){ S.form=sv.form||S.form; S.ans=sv.ans||{}; S.sub=sv.sub||{}; if(sv.started) S.step='pick'; } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify({form:S.form,ans:S.ans,sub:S.sub,started:S.step!=='info'})); }catch(e){} }
+var app=document.getElementById('app');
+function ex(){ return EXAM.filter(function(e){return e.name===S.subj;})[0]; }
+function A(){ return S.ans[S.subj]||(S.ans[S.subj]={}); }
+function blanks(){ var a=A(); return ex().items.filter(function(it){return norm(a[it.n])==='';}).map(function(it){return it.n;}); }
+function progText(){ var t=ex().items.length; return (t-blanks().length)+' / '+t+' 표기'; }
+var SUBMITROW='<div class="row"><button class="btn" data-act="submit">답안 제출</button><button class="btn ghost" data-act="topick">과목 다시 고르기</button></div>';
+function view(){
+  if(S.step==='info') return '<section class="card"><h2>답안 입력</h2><p class="sub">시험지를 다 풀고 OMR 카드에 표기한 뒤, 같은 답을 여기에 입력합니다.</p>'+
+    '<div class="fields">'+
+    '<label class="f">이름<input id="f-name" autocomplete="off" maxlength="20" value="'+esc(S.form.name)+'" placeholder="홍길동"></label>'+
+    '<label class="f">학교<input id="f-school" autocomplete="off" maxlength="30" value="'+esc(S.form.school)+'" placeholder="○○고등학교"></label>'+
+    '<label class="f">학년<select id="f-grade">'+['중1','중2','중3','고1','고2','고3','N수'].map(function(g){return '<option'+(g===S.form.grade?' selected':'')+'>'+g+'</option>';}).join('')+'</select></label>'+
+    '<label class="f">휴대폰 번호 뒤 4자리<input id="f-p4" inputmode="numeric" autocomplete="off" maxlength="4" value="'+esc(S.form.p4)+'" placeholder="1234"></label>'+
+    '</div><p class="sub">이름·학교·학년·번호 뒤 4자리는 진단평가 결과 상담에만 쓰입니다.</p>'+(S.err?'<div class="err">'+esc(S.err)+'</div>':'')+
+    '<div class="row"><button class="btn" data-act="start">과목 고르기</button></div></section>';
+  if(S.step==='pick') return '<section class="card"><h2>'+esc(S.form.name)+' 학생, 입력할 과목을 고르세요</h2><p class="sub">제출한 과목은 다시 고칠 수 없습니다.</p><div class="picks">'+
+    EXAM.map(function(e){ var d=S.sub[e.name];
+      return '<button class="pick'+(d?' done':'')+'" data-act="subj" data-k="'+esc(e.name)+'"'+(d?' disabled':'')+'><b>'+esc(e.name)+'</b><small>'+e.items.length+'문항'+(e.time?' · '+e.time+'분':'')+'</small><span class="st">'+(d?'제출 완료':'답안 입력하기')+'</span></button>';
+    }).join('')+'</div><div class="row"><button class="btn ghost small" data-act="askreset">다른 학생이 입력하기</button></div>'+
+    (S.ask?'<div class="warnbox"><b>지금까지 입력하던 내용을 지우고 처음 화면으로 갑니다.</b><div class="row"><button class="btn ghost small" data-act="cancel">취소</button><button class="btn small" data-act="reset">지우고 처음으로</button></div></div>':'')+'</section>';
+  if(S.step==='omr'){
+    var e=ex(), a=A();
+    var rows=e.items.map(function(it){
+      if(it.short) return '<div class="q" id="q-'+it.n+'"><span class="n">'+it.n+'</span><input id="sa-'+it.n+'" autocomplete="off" autocapitalize="off" maxlength="12" data-n="'+it.n+'" value="'+esc(a[it.n]||'')+'" placeholder="답" aria-label="'+it.n+'번 답"><span class="tag">주관식</span></div>';
+      var bs=''; for(var c=1;c<=5;c++) bs+='<button class="b" data-act="mark" data-n="'+it.n+'" data-c="'+c+'" aria-pressed="'+(a[it.n]===String(c))+'" aria-label="'+it.n+'번 '+c+'">'+c+'</button>';
+      return '<div class="q" id="q-'+it.n+'"><span class="n">'+it.n+'</span><div class="bs">'+bs+'</div></div>';
+    }).join('');
+    var bl=blanks();
+    return '<div class="omrhead"><b>'+esc(e.name)+' 답안지</b><span class="prog" id="prog">'+progText()+'</span></div><div class="sheet">'+rows+'</div>'+
+      (S.err?'<div class="err">'+esc(S.err)+'</div>':'')+
+      (S.busy?'<div class="row"><button class="btn" disabled>제출하는 중…</button></div>':
+       S.ask?'<div class="warnbox"><b>'+(bl.length?bl.length+'문항이 비어 있습니다: '+bl.join(', ')+'번':'제출하면 다시 고칠 수 없습니다.')+'</b><div class="row"><button class="btn ghost small" data-act="back">돌아가서 확인하기</button><button class="btn small" data-act="force">'+(bl.length?'비운 채로 제출':'제출하기')+'</button></div></div>':SUBMITROW);
+  }
+  var left=EXAM.filter(function(e){return !S.sub[e.name];});
+  return '<section class="card donebox"><div class="check" aria-hidden="true">✓</div><h2>'+esc(S.subj)+' 답안이 제출되었습니다</h2>'+
+    '<p class="sub">결과는 선생님 상담 때 안내해 드립니다.'+(left.length?' 남은 과목: '+left.map(function(e){return esc(e.name);}).join(', '):' 모든 과목을 마쳤습니다. 수고했습니다.')+'</p>'+
+    '<div class="row">'+(left.length?'<button class="btn" data-act="topick">다음 과목 입력</button>':'<button class="btn" data-act="reset">다음 학생 입력</button>')+'</div></section>';
+}
+function render(){
+  app.innerHTML='<header class="top"><div class="brand"><b>'+esc(TITLE)+'</b><span>대치독한수능학원</span></div></header>'+view();
+  save();
+}
+function send(){
+  S.busy=true; S.ask=false; S.err=''; render();
+  var a=A(), copy={}; Object.keys(a).forEach(function(n){ copy[n]=a[n]; });
+  diagPost({a:'submit',name:S.form.name,school:S.form.school,grade:S.form.grade,p4:S.form.p4,subj:S.subj,ans:copy}).then(function(r){
+    S.busy=false;
+    if(r.ok){ S.sub[S.subj]=true; delete S.ans[S.subj]; S.step='done'; S.err=''; render(); window.scrollTo(0,0); }
+    else if(r.err==='closed'){ S.err='이 시험은 지금 닫혀 있습니다. 선생님께 말씀해 주세요. 입력한 답은 그대로 남아 있습니다.'; render(); }
+    else if(r.err==='dup'){ S.err='이 이름으로 이미 제출된 '+S.subj+' 답안이 있습니다. 선생님께 말씀해 주세요. 입력한 답은 그대로 남아 있습니다.'; render(); }
+    else { S.err='제출하지 못했습니다. 이름과 번호 뒤 4자리를 확인하고 다시 눌러 주세요.'; render(); }
+  }).catch(function(){ S.busy=false; S.err='인터넷 연결을 확인하고 「답안 제출」을 다시 눌러 주세요. 입력한 답은 그대로 남아 있습니다.'; render(); });
+}
+app.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-act]'); if(!t||S.busy) return; var act=t.dataset.act;
+  if(act==='start'){
+    S.form.name=S.form.name.trim(); S.form.p4=S.form.p4.replace(/\D/g,'');
+    if(!S.form.name) S.err='이름을 적어 주세요.'; else if(S.form.p4.length!==4) S.err='휴대폰 번호 뒤 4자리를 숫자로 적어 주세요.'; else { S.err=''; S.step='pick'; }
+    return render();
+  }
+  if(act==='subj'){ S.subj=t.dataset.k; S.step='omr'; S.ask=false; S.err=''; render(); return window.scrollTo(0,0); }
+  if(act==='mark'){
+    var n=t.dataset.n, c=t.dataset.c, a=A(); if(a[n]===c) delete a[n]; else a[n]=c;
+    t.parentNode.querySelectorAll('.b').forEach(function(b){ b.setAttribute('aria-pressed',String(a[n]===b.dataset.c)); });
+    document.getElementById('prog').textContent=progText(); save();
+    if(S.ask){ S.ask=false; render(); } return;
+  }
+  if(act==='submit'){ S.ask=true; return render(); }
+  if(act==='force') return send();
+  if(act==='back'){ S.ask=false; render(); var q=document.getElementById('q-'+blanks()[0]); if(q) q.scrollIntoView({block:'center'}); return; }
+  if(act==='topick'){ S.step='pick'; S.ask=false; S.err=''; return render(); }
+  if(act==='askreset'){ S.ask=true; return render(); }
+  if(act==='cancel'){ S.ask=false; return render(); }
+  if(act==='reset'){ S.form={name:'',school:'',grade:'고1',p4:''}; S.ans={}; S.sub={}; S.ask=false; S.err=''; S.step='info'; return render(); }
+});
+app.addEventListener('input',function(ev){
+  var el=ev.target;
+  if(el.id==='f-name') S.form.name=el.value; else if(el.id==='f-school') S.form.school=el.value; else if(el.id==='f-grade') S.form.grade=el.value; else if(el.id==='f-p4') S.form.p4=el.value;
+  else if(el.dataset.n&&S.step==='omr'){
+    var v=norm(el.value); if(v==='') delete A()[el.dataset.n]; else A()[el.dataset.n]=v;
+    document.getElementById('prog').textContent=progText();
+    if(S.ask){ S.ask=false; var w=document.querySelector('.warnbox'); if(w) w.outerHTML=SUBMITROW; }
+  }
+  save();
+});
+function load(){
+  fetch(DIAG_API+'?a=exam').then(function(r){return r.json();}).then(function(r){
+    if(r.ok&&r.subjects&&!r.subjects.length){ app.innerHTML='<section class="card center"><b>지금 열려 있는 진단평가가 없습니다.</b><span>시험이 끝난 뒤 선생님 안내에 따라 다시 들어와 주세요.</span></section>'; return; }
+    if(!r.ok||!r.subjects) throw 0;
+    EXAM=r.subjects; TITLE=r.title||TITLE; render();
+  }).catch(function(){ app.innerHTML='<section class="card center"><b>시험 정보를 불러오지 못했습니다.</b><span>인터넷 연결을 확인해 주세요.</span><button class="btn" id="retry">다시 시도</button></section>'; document.getElementById('retry').onclick=function(){ app.innerHTML='<section class="card center">불러오는 중입니다…</section>'; load(); }; });
+}
+load();
+</script>
+</body>
+</html>

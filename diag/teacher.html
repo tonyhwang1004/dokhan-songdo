@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>진단평가 결과 (선생님용) | 대치독한수능학원</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="diag.css">
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="config.js"></script>
+<script>
+var D=null, PIN='', S={tview:'list', tsubj:null, sel:null, err:'', busy:false, copied:false, at:null};
+try{ PIN=sessionStorage.getItem('dokhan-diag-pin')||''; }catch(e){}
+var app=document.getElementById('app');
+function exam(k){ return D.subjects.filter(function(e){return e.name===k;})[0]; }
+function same(g,it){ if(g==='') return false; if(g===it.ans) return true; return it.short&&isFinite(Number(g))&&Number(g)===Number(it.ans); }
+function tone(r){ return r>=0.8?'good':r>=0.5?'warn':'bad'; }
+function grade(k,a){
+  var e=exam(k), score=0,total=0,areas={},rows=[];
+  e.items.forEach(function(it){ var g=norm(a[it.n]), ok=same(g,it); total+=it.pts; if(ok) score+=it.pts;
+    var ar=areas[it.area]||(areas[it.area]={c:0,t:0}); ar.t++; if(ok) ar.c++; rows.push({it:it,given:g,ok:ok}); });
+  var pct=total?score/total*100:0, lv=null;
+  D.levels.filter(function(l){return l[0]===k;}).sort(function(a,b){return b[1]-a[1];}).some(function(l){ if(pct>=l[1]){ lv=l; return true; } });
+  return {score:score,total:total,areas:areas,rows:rows,level:lv?lv[2]:'',ltone:pct>=65?'good':pct>=45?'warn':'bad'};
+}
+function weakOf(g){ return Object.keys(g.areas).filter(function(a){return g.areas[a].c/g.areas[a].t<0.5;}); }
+function advice(k,a){ var r=D.advice.filter(function(x){return x[0]===k&&x[1]===a;})[0]; return r?r[2]:''; }
+function students(){
+  var m={}, list=[];
+  D.subs.forEach(function(s){ var id=s.name+'|'+s.p4, st=m[id]; if(!st){ st=m[id]={id:id,name:s.name,school:s.school,grade:s.grade,p4:s.p4,t:0,ans:{}}; list.push(st); }
+    if(exam(s.subj)) st.ans[s.subj]=s.ans; if(s.t>st.t) st.t=s.t; });
+  return list.sort(function(a,b){return b.t-a.t;});
+}
+function hhmm(t){ if(!t) return ''; var d=new Date(t); return (d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+function vLogin(){
+  return '<section class="card"><h2>선생님 화면</h2><p class="sub">비밀번호는 선생님 구글 시트의 「설정」 탭에 있습니다.</p>'+
+    '<div class="pinrow"><label class="f">선생님 비밀번호<input id="pin" type="password" autocomplete="off" autocapitalize="off"></label><button class="btn" data-act="login"'+(S.busy?' disabled':'')+'>'+(S.busy?'확인하는 중…':'들어가기')+'</button></div>'+
+    (S.err?'<div class="err">'+esc(S.err)+'</div>':'')+'</section>';
+}
+function vMain(){
+  var list=students(), subs=D.subjects;
+  if(S.sel){ var st=list.filter(function(x){return x.id===S.sel;})[0]; if(st) return vDetail(st); S.sel=null; }
+  if(!subs.length) return '<section class="card center">연결된 시험이 없습니다.</section>';
+  if(!S.tsubj||!exam(S.tsubj)) S.tsubj=subs[0].name;
+  var tiles='<div class="tile"><small>응시 학생</small><b>'+list.length+'<i> 명</i></b></div>'+subs.map(function(e){
+    var gs=list.filter(function(s){return s.ans[e.name];}).map(function(s){var g=grade(e.name,s.ans[e.name]); return g.total?g.score/g.total*100:0;});
+    var avg=gs.length?Math.round(gs.reduce(function(a,b){return a+b;},0)/gs.length):0;
+    return '<div class="tile"><small>'+esc(e.name)+' 평균</small><b>'+(gs.length?avg:'-')+'<i> 점 · '+gs.length+'명</i></b></div>'; }).join('');
+  var tabs='<div class="row" style="justify-content:space-between"><div class="tabs"><button data-act="tview" data-v="list" aria-pressed="'+(S.tview==='list')+'">학생별 결과</button><button data-act="tview" data-v="items" aria-pressed="'+(S.tview==='items')+'">문항별 정답률</button><button data-act="tview" data-v="books" aria-pressed="'+(S.tview==='books')+'">평가 신청 '+(D.books||[]).length+'</button></div>'+
+    '<span class="row"><span class="stamp">'+(S.at?hhmm(S.at)+' 기준':'')+'</span><button class="btn ghost small" data-act="reload"'+(S.busy?' disabled':'')+'>'+(S.busy?'불러오는 중…':'새로 고침')+'</button></span></div>';
+  var closed=subs.filter(function(e){return !e.open;}).map(function(e){return e.name;});
+  if(closed.length) tabs+='<p class="note">아직 닫혀 있는 시험: '+esc(closed.join(', '))+'. 시트 「설정」 탭의 「시험 열기」를 「예」로 바꾸면 학생 화면에 나옵니다.</p>';
+  if(S.tview==='books') return '<div class="tiles">'+tiles+'</div>'+tabs+vBooks();
+  if(S.err) tabs+='<div class="err">'+esc(S.err)+' 지금 보이는 것은 이전에 불러온 내용입니다.</div>';
+  if(!list.length) return '<div class="tiles">'+tiles+'</div>'+tabs+'<section class="card center">아직 제출한 학생이 없습니다.</section>';
+  return '<div class="tiles">'+tiles+'</div>'+tabs+(S.tview==='list'?vList(list):vItems(list));
+}
+function vList(list){
+  var subs=D.subjects;
+  var rows=list.map(function(s){ var weak=[];
+    var cells=subs.map(function(e){ var k=e.name; if(!s.ans[k]) return '<td><span class="pill p-none">미응시</span></td>';
+      var g=grade(k,s.ans[k]); weakOf(g).forEach(function(a){ weak.push(k+' '+a); });
+      return '<td><span class="sc">'+g.score+'</span> '+(g.level?'<span class="pill p-'+g.ltone+'">'+esc(g.level)+'</span>':'')+'</td>'; }).join('');
+    return '<tr class="click" data-act="open" data-id="'+esc(s.id)+'"><td><button class="name" data-act="open" data-id="'+esc(s.id)+'">'+esc(s.name)+'</button><br><small style="color:var(--muted)">'+esc(s.school)+' '+esc(s.grade)+' · '+esc(s.p4)+'</small></td>'+cells+
+      '<td><div class="chips">'+(weak.length?weak.map(function(w){return '<span class="pill p-bad">'+esc(w)+'</span>';}).join(''):'<span class="pill p-good">없음</span>')+'</div></td><td class="stamp">'+hhmm(s.t)+'</td></tr>'; }).join('');
+  return '<section class="card"><h2>학생별 결과</h2><p class="sub">이름을 누르면 영역별 분석과 틀린 문항이 나옵니다. 약한 영역은 정답률 50% 미만입니다.</p><div class="scroll"><table><thead><tr><th>학생</th>'+subs.map(function(e){return '<th>'+esc(e.name)+'</th>';}).join('')+'<th>약한 영역</th><th>제출</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+}
+function vItems(list){
+  var k=S.tsubj, e=exam(k), takers=list.filter(function(s){return s.ans[k];});
+  var rows=e.items.map(function(it){ var c=0, wrong={};
+    takers.forEach(function(s){ var g=norm(s.ans[k][it.n]); if(same(g,it)) c++; else { var key=g===''?'무응답':g; wrong[key]=(wrong[key]||0)+1; } });
+    var rate=takers.length?c/takers.length:0, top=Object.keys(wrong).sort(function(a,b){return wrong[b]-wrong[a];})[0];
+    return '<tr><td class="num"><b>'+it.n+'</b></td><td>'+esc(it.area)+'</td><td>'+esc(it.type)+'</td><td>'+esc(it.level)+'</td><td class="num">'+esc(it.ans)+'</td>'+
+      '<td><div class="bar"><i style="width:'+Math.round(rate*100)+'%;background:var(--'+tone(rate)+')"></i></div></td><td class="num"><b>'+(takers.length?Math.round(rate*100)+'%':'-')+'</b></td>'+
+      '<td>'+(top?esc(top)+(top==='무응답'||it.short?'':'번')+' ('+wrong[top]+'명)':'-')+'</td><td>'+(takers.length&&rate<0.4?'<span class="pill p-bad">수업에서 다루기</span>':'')+'</td></tr>'; }).join('');
+  return '<section class="card"><h2>문항별 정답률</h2><div class="tabs">'+D.subjects.map(function(x){return '<button data-act="tsubj" data-k="'+esc(x.name)+'" aria-pressed="'+(x.name===k)+'">'+esc(x.name)+'</button>';}).join('')+'</div>'+
+    '<p class="sub">응시 '+takers.length+'명 기준. 정답률 40% 미만 문항은 따로 표시합니다.</p><div class="scroll"><table><thead><tr><th class="num">번호</th><th>영역</th><th>유형</th><th>난이도</th><th class="num">정답</th><th>정답률</th><th class="num"></th><th>많이 고른 오답</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+}
+function vBooks(){
+  var b=(D.books||[]).slice().sort(function(x,y){ return (x.subj+x.d+x.tm).localeCompare(y.subj+y.d+y.tm,'ko',{numeric:true}); });
+  if(!b.length) return '<section class="card center">아직 평가 시간을 신청한 학생이 없습니다.</section>';
+  return '<section class="card"><h2>평가 시간 신청</h2><p class="sub">과목·날짜·시간 순서입니다. 평가 시간은 시트 「평가시간」 탭에서 엽니다.</p><div class="scroll"><table><thead><tr><th>과목</th><th>날짜</th><th>시간</th><th>학생</th><th>학생 연락처</th><th>학부모 연락처</th><th>신청</th></tr></thead><tbody>'+
+    b.map(function(r){ return '<tr><td>'+esc(r.subj)+'</td><td><b>'+esc(r.d)+'</b></td><td><b>'+esc(r.tm)+'</b></td><td>'+esc(r.name)+'<br><small style="color:var(--muted)">'+esc(r.school)+' '+esc(r.grade)+'</small></td><td>'+esc(r.phone)+'</td><td>'+esc(r.pphone)+'</td><td class="stamp">'+hhmm(r.t)+'</td></tr>'; }).join('')+'</tbody></table></div></section>';
+}
+function vDetail(s){
+  var blocks=D.subjects.map(function(e){ var k=e.name;
+    if(!s.ans[k]) return '<div class="subj"><div class="subjhead"><h3>'+esc(k)+'</h3><span class="pill p-none">미응시</span></div></div>';
+    var g=grade(k,s.ans[k]);
+    var areas=Object.keys(g.areas).map(function(a){ var x=g.areas[a], r=x.c/x.t;
+      return '<span>'+esc(a)+'</span><div class="bar"><i style="width:'+Math.round(r*100)+'%;background:var(--'+tone(r)+')"></i></div><span class="v">'+x.c+' / '+x.t+' <span class="pill p-'+tone(r)+'">'+(r>=0.8?'강점':r>=0.5?'보통':'약함')+'</span></span>'; }).join('');
+    var weak=weakOf(g);
+    var wr=g.rows.filter(function(r){return !r.ok;}).map(function(r){ return '<span class="wr"><b>'+r.it.n+'번</b> '+esc(r.it.type)+' · '+esc(r.it.level)+' · '+(r.given===''?'무응답':'학생 '+esc(r.given))+' → 정답 '+esc(r.it.ans)+'</span>'; }).join('');
+    return '<div class="subj"><div class="subjhead"><h3>'+esc(k)+'</h3><span><span class="big">'+g.score+'<i> / '+g.total+'점</i></span> '+(g.level?'<span class="pill p-'+g.ltone+'">추천 '+esc(g.level)+'</span>':'')+'</span></div><div class="areas">'+areas+'</div>'+
+      (weak.length?'<div><h3>상담 때 할 말</h3><ul class="plain">'+weak.map(function(a){return '<li><b>'+esc(a)+'</b>'+(advice(k,a)?': '+esc(advice(k,a)):'')+'</li>';}).join('')+'</ul></div>':'<p class="sub">약한 영역이 없습니다.</p>')+
+      (wr?'<div><h3>틀린 문항</h3><div class="wrongs">'+wr+'</div></div>':'<p class="sub">전부 맞혔습니다.</p>')+'</div>'; }).join('');
+  return '<section class="card"><div class="row" style="justify-content:space-between"><button class="btn ghost small" data-act="closedetail">← 목록으로</button><button class="btn ghost small" data-act="copy">'+(S.copied?'복사했습니다':'상담용 요약 복사')+'</button></div>'+
+    '<div><h2>'+esc(s.name)+'</h2><p class="sub">'+esc(s.school)+' '+esc(s.grade)+' · 번호 뒤 '+esc(s.p4)+'</p></div>'+blocks+'</section>';
+}
+function summary(s){
+  var out=[s.name+' ('+s.school+' '+s.grade+') 진단평가 결과'];
+  D.subjects.forEach(function(e){ var k=e.name; if(!s.ans[k]){ out.push(k+': 미응시'); return; }
+    var g=grade(k,s.ans[k]), w=weakOf(g); out.push(k+': '+g.score+'/'+g.total+'점'+(g.level?', 추천 '+g.level:'')+(w.length?', 약한 영역 '+w.join('·'):'')); });
+  return out.join('\n');
+}
+function render(){
+  app.innerHTML='<header class="top"><div class="brand"><b>'+esc(D&&D.title||'진단평가')+' 결과</b><span>대치독한수능학원 · 선생님용</span></div>'+(D?'<button class="btn ghost small" data-act="logout">나가기</button>':'')+'</header>'+(D?vMain():vLogin());
+}
+function fetchAll(pin, first){
+  S.busy=true; S.err=''; render();
+  return diagPost({a:'results',key:pin}).then(function(r){
+    S.busy=false;
+    if(r.ok){ D=r; PIN=pin; S.at=Date.now(); try{ sessionStorage.setItem('dokhan-diag-pin',pin); }catch(e){} }
+    else { if(first||r.err==='key'){ D=null; PIN=''; try{ sessionStorage.removeItem('dokhan-diag-pin'); }catch(e){} } S.err=r.err==='key'?'비밀번호가 맞지 않습니다. (10자 이상이어야 합니다)':r.err==='samepin'?'다른 선생님과 비밀번호가 같습니다. 시트 「설정」 탭에서 비밀번호를 바꿔 주세요.':'불러오지 못했습니다. 다시 눌러 주세요.'; }
+    render();
+  }).catch(function(){ S.busy=false; S.err='인터넷 연결을 확인하고 다시 눌러 주세요.'; render(); });
+}
+app.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-act]'); if(!t) return; var act=t.dataset.act;
+  if(act==='login'){ var v=document.getElementById('pin').value.trim(); if(!v){ S.err='비밀번호를 넣어 주세요.'; return render(); } return fetchAll(v,true); }
+  if(act==='logout'){ D=null; PIN=''; S.sel=null; try{ sessionStorage.removeItem('dokhan-diag-pin'); }catch(e){} return render(); }
+  if(act==='reload') return fetchAll(PIN,false);
+  if(act==='tview'){ S.tview=t.dataset.v; return render(); }
+  if(act==='tsubj'){ S.tsubj=t.dataset.k; return render(); }
+  if(act==='open'){ S.sel=t.dataset.id; S.copied=false; render(); return window.scrollTo(0,0); }
+  if(act==='closedetail'){ S.sel=null; return render(); }
+  if(act==='copy'){ var s=students().filter(function(x){return x.id===S.sel;})[0]; if(!s) return;
+    try{ navigator.clipboard.writeText(summary(s)).then(function(){ S.copied=true; render(); },function(){}); }catch(e){} }
+});
+app.addEventListener('keydown',function(ev){ if(ev.key==='Enter'&&ev.target.id==='pin'){ var b=app.querySelector('[data-act=login]'); if(b) b.click(); } });
+if(PIN) fetchAll(PIN,true); else render();
+</script>
+</body>
+</html>
