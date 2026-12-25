@@ -518,9 +518,9 @@ a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]
         <div class="tt__subj"><small>수학</small><b>권현석 T</b></div>
         <span class="tt__start">1/1 (금)</span><a class="tt__apply" href="#timetable" data-enroll="kwon">수강신청</a></div>
 
-      <div class="tt__row"><span class="tt__day">금</span><span class="tt__time">시간은 신청 후 안내</span>
+      <div class="tt__row"><span class="tt__day">토</span><span class="tt__time">09:30 – 12:30</span>
         <div class="tt__subj"><small>국어</small><b>류성훈 T</b></div>
-        <span class="tt__start">1/1 (금)</span><a class="tt__apply" href="#timetable" data-enroll="ryu">수강신청</a></div>
+        <span class="tt__start">1/2 (토)</span><a class="tt__apply" href="#timetable" data-enroll="ryu">수강신청</a></div>
 
       <div class="tt__row"><span class="tt__day">토</span><span class="tt__time">19:00 – 22:00</span>
         <div class="tt__subj"><small>통합사회</small><b>이예섭 T</b><em>토 · 일 반 중 하나 선택</em></div>
@@ -698,7 +698,7 @@ a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]
 <!-- 2026-12-10 류성훈T 예비고3 국어 수능반 (고정안 요청) -->
 <section class="v2-sec gray" id="ryu-class">
   <div class="wrap">
-    <div class="v2-head"><div><p class="v2-eye">KOREAN · 예비고3 국어 수능반</p><h2>류성훈T<br>예비고3 국어 수능반</h2><p class="lead">첫 수업 1/1(금)</p></div></div>
+    <div class="v2-head"><div><p class="v2-eye">KOREAN · 예비고3 국어 수능반</p><h2>류성훈T<br>예비고3 국어 수능반</h2><p class="lead">토요일 오전 9:30 ~ 12:30 · 첫 수업 1/2(토)</p></div></div>
     <div class="sy">
       <h3 style="margin-top:0"><small>무료 공개수업</small>12/26(토) 오후 2시 ~ 5시</h3>
       <div class="info"><b>날짜</b><span>12/26(토)</span><b>시간</b><span>14:00 - 17:00</span><b>장소</b><span>대치독한수능학원 송도점</span><b>대상</b><span>예비고3</span><b>신청</b><span><a href="#book" data-class="ryu" style="color:#fff">수업 예약하기 (무료) →</a></span></div>
@@ -717,7 +717,7 @@ a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]
       <div class="yt"><a href="https://youtu.be/KX7EiXuDySE" target="_blank" rel="noopener">▶ 12/13 설명회 영상 다시 보기 (류성훈T · 27분)</a></div>
 
       <h3><small>수업 안내</small>예비고3 국어 수능반</h3>
-      <div class="info"><b>수업</b><span>첫 수업 1/1(금) · 시간은 신청 후 안내</span><b>대상</b><span>예비고3</span><b>장소</b><span>대치독한수능학원 송도점</span><b>문의</b><span><a href="tel:01064635830" style="color:#fff">010-6463-5830</a></span></div>
+      <div class="info"><b>수업</b><span>매주 토요일 09:30 - 12:30 · 첫 수업 1/2(토)</span><b>대상</b><span>예비고3</span><b>장소</b><span>대치독한수능학원 송도점</span><b>문의</b><span><a href="tel:01064635830" style="color:#fff">010-6463-5830</a></span></div>
       <h3><small>시즌별 강의 내용</small>시즌1 (1~3월) 전집중호흡</h3>
       <p style="margin-top:6px;color:#6A6D72">기출 개념 및 방향성 잡기</p>
       <ul>
@@ -1247,6 +1247,13 @@ document.addEventListener('click',e=>{
       <div class="no">접수번호<b id="bk-no">-</b></div>
       <p style="color:#4b5563;font-size:14px;line-height:1.6;margin:6px 0 16px">담당자가 남겨 주신 번호로 연락드립니다.<br>급한 문의: <a href="tel:01064635830" style="color:#0f1d3a;font-weight:800">010-6463-5830</a></p>
       <p id="bk-paynote" hidden style="margin:0 0 16px;padding:12px 14px;background:#f3f5fa;border-radius:10px;font-size:14px;line-height:1.6;color:#0f1d3a;text-align:left"></p>
+      <!-- 2026-12-25 결제선생 연동(서버 스위치가 켜졌을 때만 보임 — 꺼져 있으면 지금 방식 그대로) -->
+      <div id="bk-paynow" hidden style="margin:0 0 16px;padding:16px 14px;background:#f3f5fa;border-radius:12px;text-align:center">
+        <div id="bk-paynow-ttl" style="font-size:15px;font-weight:800;color:#0f1d3a"></div>
+        <div id="bk-paynow-amt" style="font-size:24px;font-weight:900;color:#0f1d3a;margin:4px 0 12px;font-variant-numeric:tabular-nums"></div>
+        <a id="bk-paynow-btn" href="#" target="_blank" rel="noopener" style="display:block;background:#FFD21F;color:#0f1d3a;border-radius:10px;padding:14px 10px;font-weight:900;font-size:17px;text-decoration:none">💳 지금 결제하기</a>
+        <p id="bk-paynow-msg" role="status" style="margin:10px 0 0;font-size:13px;line-height:1.6;color:#4b5563">카드·간편결제 화면이 새 창으로 열립니다. 지금 결제하지 않으셔도 담당자가 연락드립니다.</p>
+      </div>
       <button type="button" data-bk-close style="border:0;background:#0f1d3a;color:#fff;border-radius:10px;padding:11px 26px;font:inherit;font-weight:800;cursor:pointer">닫기</button>
     </div>
   </div>
@@ -1259,9 +1266,30 @@ document.addEventListener('click',e=>{
   function classMode(on){['bk-whenbox','bk-memobox'].forEach(function(id){document.getElementById(id).hidden=on;});document.getElementById('bk-ask').hidden=!on;PM=on;document.getElementById('bk-phonelbl').innerHTML=on?'학부모 연락처 <i>*</i> <span style="font-weight:500;color:#6b7280">(학생 번호 말고 학부모님 번호)</span>':PL0;if(on)f.elements.when.value='';else if(/^\[수/.test(f.memo.value))f.memo.value='';} // 12/15: 수강 신청엔 '희망 상담 시간'·'문의 내용' 칸 없음. 신청 과목·선생님은 숨은 memo 로 그대로 접수됨
   function payMode(on){document.getElementById('bk-paybox').hidden=!on;if(!on){var r0=f.querySelector('input[name=pay]');if(r0)r0.checked=true;}} // 12/22: 결제 선택은 수강 신청에서만
   window.bkPayMode=payMode;
+  // 12/25 결제선생 연동: 서버가 on:true 를 줄 때만 「지금 결제하기」가 생긴다. 실패하면 조용히 지금 방식으로.
+  var PAYAPI=(location.hostname==='localhost'&&/[?&]paytest=1/.test(location.search))?'http://localhost:8798':'https://asia-northeast3-kimsmom-reading-room.cloudfunctions.net/dokhanpay';
+  var payCfg=null,payKey='',payTimer=0;
+  window.bkPayCourse=function(k){payKey=k||'';payCfg=null;if(!k)return;fetch(PAYAPI+'/config').then(function(r){return r.json();}).then(function(j){if(payKey===k)payCfg=j;}).catch(function(){});};
+  function payCk(){var c='';try{c=sessionStorage.getItem('bkck')||'';}catch(e){}if(!c){var a=new Uint8Array(16);crypto.getRandomValues(a);c=[].map.call(a,function(v){return ('0'+v.toString(16)).slice(-2);}).join('');try{sessionStorage.setItem('bkck',c);}catch(e){}}return c;}
+  function payNow(k,name,phone,no,pn){
+    var box=document.getElementById('bk-paynow'),btn=document.getElementById('bk-paynow-btn'),msg=document.getElementById('bk-paynow-msg');
+    fetch(PAYAPI+'/bill',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:k,name:name,phone:phone,no:String(no),ck:payCk()})}).then(function(r){return r.json();}).then(function(j){
+      if(!j.ok||!/^https:\/\//.test(j.url||''))return;
+      document.getElementById('bk-paynow-ttl').textContent=j.name+' 수강료';
+      document.getElementById('bk-paynow-amt').textContent=Number(j.price).toLocaleString('ko-KR')+'원';
+      btn.href=j.url;btn.style.display='block';msg.textContent='카드·간편결제 화면이 새 창으로 열립니다. 지금 결제하지 않으셔도 담당자가 연락드립니다.';msg.style.cssText='margin:10px 0 0;font-size:13px;line-height:1.6;color:#4b5563';box.hidden=false;pn.hidden=true;
+      clearInterval(payTimer);var n=0;
+      payTimer=setInterval(function(){
+        if(done.hidden||++n>120)return clearInterval(payTimer);
+        fetch(PAYAPI+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({billId:j.billId,phone:phone})}).then(function(r){return r.json();}).then(function(x){
+          if(x.status==='paid'){clearInterval(payTimer);btn.style.display='none';msg.textContent='✅ 결제가 완료되었습니다. 감사합니다.';msg.style.cssText='margin:0;font-size:15px;font-weight:800;color:#0f1d3a';}
+        }).catch(function(){});
+      },5000);
+    }).catch(function(){});
+  }
   var PAYNOTE={'카드·간편결제 청구서 희망':'💳 담당자가 확인 후 카카오톡(또는 문자)으로 결제 청구서를 보내 드립니다. 청구서는 「(주)수리딩교육」 이름으로 도착하며, 받으신 화면에서 카드·간편결제로 결제하실 수 있습니다.','계좌이체 안내 희망':'🏦 담당자가 연락드릴 때 입금 계좌를 안내해 드립니다.'};
   function open(campus){
-    classMode(false);payMode(false);document.getElementById('bk-paynote').hidden=true;
+    classMode(false);payMode(false);document.getElementById('bk-paynote').hidden=true;document.getElementById('bk-paynow').hidden=true;clearInterval(payTimer);payKey='';payCfg=null;
     f.hidden=false;done.hidden=true;err.textContent='';if(typeof T0==='string'){document.getElementById('bk-title').textContent=T0;document.querySelector('#bk-wrap .hd span').textContent=S0;f.querySelector('button[type=submit]').textContent='상담 예약 신청하기';}
     if(campus){var r=f.querySelector('input[name=campus][value="'+campus+'"]');if(r)r.checked=true;}
     w.classList.add('on');setTimeout(function(){f.elements.name.focus();},50);
@@ -1298,10 +1326,13 @@ document.addEventListener('click',e=>{
     q.append('subjects',[].map.call(f.querySelectorAll('input[name=sub]:checked'),function(c){return c.value;}).join(', '));
     q.append('agree','Y');
     var pv=document.getElementById('bk-paybox').hidden?'':((f.querySelector('input[name=pay]:checked')||{}).value||'');
-    if(pv)q.set('memo',((q.get('memo')||'')+' / 💳 결제: '+pv).slice(0,1000));
+    var payOn=/^카드/.test(pv)&&payKey&&payCfg&&payCfg.on&&payCfg.courses&&payCfg.courses[payKey]; // 홈페이지 바로 결제가 켜진 강좌
+    if(pv)q.set('memo',((q.get('memo')||'')+' / 💳 결제: '+(payOn?'홈페이지 바로 결제 안내함 → 결제 여부 확인 후에만 청구서 발송':pv)).slice(0,1000));
     fetch(URL,{method:'POST',body:q}).then(function(r){return r.json();}).then(function(j){
       if(!j.ok)throw new Error(j.error||'접수에 실패했습니다.');
-      document.getElementById('bk-no').textContent=j.no+'번';document.getElementById('bk-donettl').textContent=(/수강/.test(bt)?'수강 신청':/수업/.test(bt)?'수업 예약 신청':'상담 신청')+'이 접수되었습니다';var pn=document.getElementById('bk-paynote');pn.textContent=PAYNOTE[pv]||'';pn.hidden=!PAYNOTE[pv];f.hidden=true;done.hidden=false;f.reset();
+      document.getElementById('bk-no').textContent=j.no+'번';document.getElementById('bk-donettl').textContent=(/수강/.test(bt)?'수강 신청':/수업/.test(bt)?'수업 예약 신청':'상담 신청')+'이 접수되었습니다';var pn=document.getElementById('bk-paynote');pn.textContent=PAYNOTE[pv]||'';pn.hidden=!PAYNOTE[pv];document.getElementById('bk-paynow').hidden=true;
+      if(payOn)payNow(payKey,q.get('name'),d,j.no,pn);
+      f.hidden=true;done.hidden=false;f.reset();
       try{if(typeof gtag==='function')gtag('event','booking_submit',{campus:q.get('campus')});}catch(e){}
     }).catch(function(x){err.textContent=(x&&x.message&&x.message.indexOf('fetch')<0?x.message:'접수 중 문제가 생겼습니다.')+' 010-6463-5830으로 문자 주세요.';})
     .finally(function(){b.disabled=false;b.textContent=bt;});
@@ -1608,7 +1639,7 @@ document.addEventListener('click',e=>{
     </div>
     <div class="bd"><div class="trk" id="syp-trk">
       <section class="pn" data-more="#ryu-class" data-sub="국어" data-memo="[수업 예약] 류성훈T 국어 — 12/26(토) 14:00~17:00 무료 공개수업">
-        <div class="pst"><p class="ps-sub">예비고3 국어 수능반</p><p class="ps-nm">류성훈T</p><p class="ps-g">강남대성 S2 재수종합반 출강 강사<br>26학년도 수능 언어와 매체 만점자 배출</p><p class="ps-c"><em>1년</em>을 결정하는 고3 겨울방학!</p><ol class="ps-l"><li><i>01</i><div><b>독서와 문법을 모두</b><span>강남대성 유일, 독서·문법 모두 수업하는 강사</span></div></li><li><i>02</i><div><b>시즌별 3단계 커리큘럼</b><span>전집중호흡 → 빈틈의 실 → 내비치는 세계</span></div></li><li><i>03</i><div><b>수능까지 함께</b><span>모든 학생을 포기하지 않는 열정과 책임감</span></div></li></ol><img src="img/teachers/류성훈.jpg?v=1129a" alt="류성훈 선생님"></div><div class="inf"><a class="ev" href="#ryu-class" data-syp-more>12/26(토) 14:00-17:00 무료 공개수업 →<small>류성훈T 국어 · 대치독한수능학원 송도점</small></a><p class="tt" style="margin-top:14px">예비고3</p><h4>류성훈T 국어 수능반<br>첫 수업 1/1(금)</h4><dl><dt>무료</dt><dd>12/26(토) 14:00 - 17:00 공개수업</dd><dt>수업</dt><dd>첫 수업 1/1(금) · 시간은 신청 후 안내</dd><dt>대상</dt><dd>예비고3</dd><dt>장소</dt><dd>대치독한수능학원 송도점</dd><dt>문의</dt><dd>010-6463-5830</dd></dl><a class="yt2" href="https://youtube.com/channel/UC0vLQAfCPXyDBNS5L3JGgsA" target="_blank" rel="noopener">▶ 류성훈T 수업 맛보기</a></div>
+        <div class="pst"><p class="ps-sub">예비고3 국어 수능반</p><p class="ps-nm">류성훈T</p><p class="ps-g">강남대성 S2 재수종합반 출강 강사<br>26학년도 수능 언어와 매체 만점자 배출</p><p class="ps-c"><em>1년</em>을 결정하는 고3 겨울방학!</p><ol class="ps-l"><li><i>01</i><div><b>독서와 문법을 모두</b><span>강남대성 유일, 독서·문법 모두 수업하는 강사</span></div></li><li><i>02</i><div><b>시즌별 3단계 커리큘럼</b><span>전집중호흡 → 빈틈의 실 → 내비치는 세계</span></div></li><li><i>03</i><div><b>수능까지 함께</b><span>모든 학생을 포기하지 않는 열정과 책임감</span></div></li></ol><img src="img/teachers/류성훈.jpg?v=1129a" alt="류성훈 선생님"></div><div class="inf"><a class="ev" href="#ryu-class" data-syp-more>12/26(토) 14:00-17:00 무료 공개수업 →<small>류성훈T 국어 · 대치독한수능학원 송도점</small></a><p class="tt" style="margin-top:14px">토요일 오전 · 예비고3</p><h4>류성훈T 국어 수능반<br>매주 토요일 09:30 - 12:30</h4><dl><dt>무료</dt><dd>12/26(토) 14:00 - 17:00 공개수업</dd><dt>수업</dt><dd>매주 토요일 09:30 - 12:30 · 첫 수업 1/2(토)</dd><dt>대상</dt><dd>예비고3</dd><dt>장소</dt><dd>대치독한수능학원 송도점</dd><dt>문의</dt><dd>010-6463-5830</dd></dl><a class="yt2" href="https://youtube.com/channel/UC0vLQAfCPXyDBNS5L3JGgsA" target="_blank" rel="noopener">▶ 류성훈T 수업 맛보기</a></div>
       </section>
       <section class="pn" data-more="#shin-1220" data-sub="수학" data-memo="[수업 예약] 신연우T 수학 — 12/20(일) 19:00~22:00 무료 공개수업">
         <a href="#shin-1220" data-syp-more><img src="img/songdo/shin/1-intro.jpg" alt="2028학년도 수능 수학 신연우T — 만점을 당연하게, 하방은 92점" style="width:100%;height:auto;display:block"></a>
@@ -1772,7 +1803,7 @@ document.addEventListener('click',e=>{
   ];
   // 수강 신청 — b 는 예약창 과목 칸
   var ENR = [
-    {k:'ryu',w:'시간은 신청 후 안내',f1:'1/1(금)',n:'류성훈',s:'국어',b:'국어',p:'류성훈',t:'4등급을 1등급으로, 1등급을 만점으로'},
+    {k:'ryu',w:'매주 토 09:30 - 12:30',f1:'1/2(토) 09:30',n:'류성훈',s:'국어',b:'국어',p:'류성훈',t:'4등급을 1등급으로, 1등급을 만점으로'},
     {k:'kwon',w:'매주 금 18:30 - 21:30',f1:'1/1(금) 18:30',n:'권현석',s:'수학',b:'수학',p:'권현석',t:'킬러도 개념으로 뚫는다'},
     {k:'shin',w:'매주 일 19:00 - 22:00 · 확통특강 일 14:00 - 17:00',f1:'12/27(일) 19:00',n:'신연우',s:'수학',b:'수학',p:'신연우',t:'만점을 당연하게, 하방은 92점'},
     {k:'jung',w:'매주 목 19:00 - 22:00',f1:'1/7(목) 19:00',n:'함정민',s:'영어',b:'영어',p:'정민',t:'듣다 보니 1등급, 최소 투자 최대 효과'},
@@ -1785,7 +1816,7 @@ document.addEventListener('click',e=>{
   function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function enroll(e){
     var memo='[수강 신청] '+(e.n?e.n+'T ':'')+e.s+' — '+e.w+(e.f1?' · 첫 수업 '+e.f1:'')+' (송도)';
-    if(window.openClassBook){ window.openClassBook(e.b,memo); if(window.bkPayMode)window.bkPayMode(!e.nopay); try{ document.getElementById('bk-title').textContent='수강 신청 — '+(e.n?e.n+'T ':'')+e.s; document.querySelector('#bk-wrap .hd span').innerHTML='<span style="display:block;font-size:15px;font-weight:800;color:#FFD21F;margin-top:2px">'+(e.f1?'📅 첫 수업 '+e.f1:'📅 '+(e.fn||'12/27(일) 저녁 8시 설명회에서 일정 안내'))+'</span><span style="display:block;font-size:14px;font-weight:700;color:#fff">🕘 '+e.w+'</span><span style="display:block;margin-top:4px">남겨 주시면 담당자가 연락드려 안내해 드립니다.</span>'; document.querySelector('#bk-form button[type=submit]').textContent='수강 신청하기'; }catch(err){} }
+    if(window.openClassBook){ window.openClassBook(e.b,memo); if(window.bkPayMode)window.bkPayMode(!e.nopay); if(window.bkPayCourse)window.bkPayCourse(e.nopay?'':e.k); try{ document.getElementById('bk-title').textContent='수강 신청 — '+(e.n?e.n+'T ':'')+e.s; document.querySelector('#bk-wrap .hd span').innerHTML='<span style="display:block;font-size:15px;font-weight:800;color:#FFD21F;margin-top:2px">'+(e.f1?'📅 첫 수업 '+e.f1:'📅 '+(e.fn||'12/27(일) 저녁 8시 설명회에서 일정 안내'))+'</span><span style="display:block;font-size:14px;font-weight:700;color:#fff">🕘 '+e.w+'</span><span style="display:block;margin-top:4px">남겨 주시면 담당자가 연락드려 안내해 드립니다.</span>'; document.querySelector('#bk-form button[type=submit]').textContent='수강 신청하기'; }catch(err){} }
     else window.open('https://doksuri.co.kr/?enroll='+e.k,'_blank');
   }
   // 다른 사이트(김엄마 등)에서 넘어온 ?enroll= 처리
