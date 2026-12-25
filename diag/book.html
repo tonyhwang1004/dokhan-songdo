@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>진단평가 시간 신청 | 대치독한수능학원</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="diag.css">
+<link rel="stylesheet" href="diag.css?v=3">
 </head>
 <body>
 <div class="wrap" id="app"><section class="card center">불러오는 중입니다…</section></div>
@@ -52,7 +52,7 @@ function view(){
     (S.err?'<div class="err">'+esc(S.err)+'</div>':'')+'<div class="row"><button class="btn" data-act="send"'+(S.busy?' disabled':'')+'>'+(S.busy?'신청하는 중…':'신청하기')+'</button></div></section>':'';
   return info+cards+foot;
 }
-function render(){ app.innerHTML='<header class="top"><div class="brand"><b>진단평가 시간 신청</b><span>대치독한수능학원 송도</span></div></header><img class="tt" src="timetable.webp" width="1600" height="2000" alt="진단평가 날짜별 전체 시간표 (12월 27일~31일)">'+view(); }
+function render(){ app.innerHTML='<header class="top"><div class="brand"><b>진단평가 시간 신청</b><span>대치독한수능학원 송도</span></div></header><img class="tt" src="timetable.webp" style="display:block;width:100%;height:auto" alt="진단평가 날짜별 전체 시간표 (12월 27일~31일)">'+view(); }
 function keep(fn){ var y=window.scrollY; fn(); window.scrollTo(0,y); }
 function send(){
   var f=S.form; f.name=f.name.trim();
