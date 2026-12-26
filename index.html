@@ -404,7 +404,9 @@ a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]
 </head>
 <body>
 
-<div class="ann"><span class="ann-k">NOTICE</span> 송도 2호관 12월 중순 개원 예정 · <a href="#songdo">개원 안내 보기 →</a></div>
+<div class="ann" id="ann-bar"><span class="ann-k">NOTICE</span> 송도 2호관 12월 중순 개원 예정 · <a href="#songdo">개원 안내 보기 →</a></div>
+<!-- 2026-12-26 맨 위 공지 줄: 무료 진단평가 접수 (팝업을 닫았거나 안 뜬 분도 누를 수 있게, 12/31 18시 뒤에는 원래 글로) -->
+<script>(function(){if(new Date()>new Date('2026-12-31T18:00:00+09:00'))return;var b=document.getElementById('ann-bar');if(!b)return;b.innerHTML='<span class="ann-k">NOTICE</span> 국·수·영 무료 진단평가 접수 중 (12/27~31) · <a href="https://forms.gle/39K28ftCLr7FS15v5" target="_blank" rel="noopener">신청하기 →</a>';})();</script>
 <header>
   <div class="wrap nav">
     <a class="logo" href="#top"><span class="mark">독</span><span>대치독한수능학원<small>DAECHI · SONGDO</small></span></a>
