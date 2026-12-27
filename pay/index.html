@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>수강료 결제 현황 · 대치독한수능학원 송도</title>
+<style>
+/* 2026-12-27 선생님별 수강료 결제 현황. 비밀번호를 넣어야 서버가 명단을 준다(이 파일에는 학생 정보가 없다). */
+:root{--bg:#f3f5f8;--card:#fff;--ink:#131c2b;--sub:#5b6677;--line:#dfe4ec;--navy:#0b1d3a;--ok:#12784a;--ok-bg:#e2f4ea;--warn:#9a5b00;--warn-bg:#fdf0d5;--off:#98a1ad;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.5}
+header.top{background:var(--navy);color:#fff;padding:18px 16px}
+header.top div{max-width:980px;margin:0 auto}
+header.top h1{margin:0;font-size:20px}header.top p{margin:2px 0 0;font-size:13px;opacity:.75}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.box h2{margin:0 0 4px;font-size:17px}.box p{margin:0 0 12px;color:var(--sub);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=password],input[type=text]{flex:1;min-width:160px;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input[type=file]{flex:1;min-width:200px;font:inherit;padding:8px;border:1px dashed var(--line);border-radius:8px;background:var(--bg)}
+button{font:inherit;font-weight:700;padding:11px 18px;border:0;border-radius:8px;background:var(--navy);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--navy);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #7aa7e8;outline-offset:2px}
+.msg{margin:10px 0 0;font-size:14px;min-height:1.4em}.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.sum{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.sum b{font-size:24px;color:var(--ok);font-variant-numeric:tabular-nums}.sum span{color:var(--sub);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:inherit;text-decoration:none}
+.tile:hover{border-color:var(--navy)}
+.tile-n{font-weight:700;font-size:14px}.tile-v b{font-size:22px;color:var(--ok)}.tile-v{color:var(--sub);font-variant-numeric:tabular-nums}.tile-s{font-size:12.5px;color:var(--sub)}
+section.t{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+section.t>header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+section.t h2{margin:0;font-size:18px;color:var(--navy)}section.t header span{color:var(--sub);font-size:14px}section.t header b{color:var(--ok)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12.5px;font-weight:500;color:var(--sub);text-align:left;padding:8px 12px;background:var(--bg);white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}
+td.nm{font-weight:700;white-space:nowrap;border-left:5px solid var(--ok)}
+tr.part td.nm{border-left-color:#e0a030}tr.cx td.nm{border-left-color:transparent;text-decoration:line-through}tr.cx td{color:var(--off)}
+td.memo{color:var(--sub);font-size:13px}
+.pill{display:inline-block;white-space:nowrap;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;background:var(--ok-bg);color:var(--ok)}
+.part .pill{background:var(--warn-bg);color:var(--warn)}.cx .pill{background:transparent;color:var(--off);border:1px solid var(--line)}
+.foot{color:var(--sub);font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div><h1>수강료 결제 현황</h1><p>대치독한수능학원 송도 2호관 · 선생님별</p></div></header>
+<main>
+  <form class="box" id="login" autocomplete="off">
+    <h2>비밀번호를 넣어 주세요</h2>
+    <p>담당 선생님과 학원 직원만 볼 수 있습니다.</p>
+    <div class="row"><input type="password" id="key" placeholder="비밀번호" aria-label="비밀번호" required><button type="submit" id="go">열기</button></div>
+    <p class="msg" id="lmsg" role="status"></p>
+  </form>
+
+  <div id="view" hidden>
+    <div class="box">
+      <div class="sum" id="sum"></div>
+      <p class="foot" id="upd" style="margin:6px 0 0"></p>
+    </div>
+    <div class="tiles" id="tiles" style="margin-top:18px"></div>
+    <div id="secs" style="display:flex;flex-direction:column;gap:18px;margin-top:18px"></div>
+    <p class="foot" style="margin-top:18px">결제선생 카드 결제만 보입니다. 계좌이체·현금으로 낸 학생은 여기에 나오지 않습니다. 초록 = 결제 완료, 노랑 = 일부만 결제, 줄 그은 이름 = 결제 취소.</p>
+
+    <form class="box" id="up" style="margin-top:18px" autocomplete="off">
+      <h2>결제내역 올리기 (학원 담당자)</h2>
+      <p>결제선생 매니저 → 결제내역 → 엑셀 내려받기 한 파일을 그대로 고르면 됩니다. 올리는 즉시 위 명단이 바뀝니다. 같은 파일을 다시 올려도 겹쳐 쌓이지 않습니다.</p>
+      <div class="row"><input type="file" id="file" accept=".xlsx,.xls" aria-label="결제내역 엑셀 파일" required></div>
+      <div class="row" style="margin-top:8px"><input type="password" id="upkey" placeholder="올리기 비밀번호" aria-label="올리기 비밀번호" required><button type="submit" id="upgo">올리기</button></div>
+      <p class="msg" id="umsg" role="status"></p>
+    </form>
+    <p style="margin-top:14px"><button type="button" class="ghost" id="out">닫기 (비밀번호 지우기)</button></p>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(function(){
+  var API='https://script.google.com/macros/s/AKfycbza7B4LZn_pgTFH1dGt0aWRwKpgqP6_z9QYIQ-Kcel92D5ATcValpcbCC0VQJRDKkQwsg/exec';
+  var $=function(i){return document.getElementById(i)};
+  var KEY='';
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var man=function(n){return (Math.round(n/1000)/10).toLocaleString('ko-KR')+'만'};
+  var ORDER=['류성훈T 국어','권현석T 수학','신연우T 수학','신연우T 확통특강','이예섭T 통합사회','함정민T 영어','홍진수T 통합과학'];
+  var FEE={'신연우T 수학':650000};            // 나머지는 32만. 여러 과목을 한 청구서로 낸 경우 과목별 금액을 나누는 데만 쓴다.
+  var fee=function(c){return FEE[c]||320000};
+  function say(el,t,cls){el.textContent=t||'';el.className='msg'+(cls?' '+cls:'')}
+
+  /* 결제 줄 → 청구서(이름+품목) 단위로 묶고 → 과목(선생님)별로 나눈다 */
+  function build(rows){
+    var bills={};
+    rows.forEach(function(r){
+      var k=r.name+'|'+r.item, b=bills[k]||(bills[k]={name:r.name,item:r.item,bill:r.bill,paid:0,cx:0,last:'',n:0});
+      if(r.st==='결제'){b.paid+=r.paid;b.n++;if(r.at>b.last)b.last=r.at;if(r.bill>b.bill)b.bill=r.bill}
+      else if(r.st==='취소'){b.cx+=r.paid}
+    });
+    var by={};
+    Object.keys(bills).forEach(function(k){
+      var b=bills[k];
+      var cs=String(b.item).replace(/대치독한수능학원/g,'').replace(/수강료/g,'').split('+').map(function(x){return x.trim()}).filter(Boolean);
+      if(!cs.length)cs=['기타'];
+      var want=cs.reduce(function(a,c){return a+fee(c)},0);
+      var due=b.bill||want, full=b.paid>0&&b.paid>=due;
+      cs.forEach(function(c){
+        var share=Math.round(b.paid*fee(c)/want);          // 실제 낸 돈을 과목 수강료 비율로 나눈다
+        var st=b.paid<=0?'cx':(full?'ok':'part');
+        (by[c]||(by[c]=[])).push({name:b.name,st:st,amt:share,last:b.last,memo:(cs.length>1?'함께 결제: '+cs.join(' + ')+' ('+man(b.paid)+'원'+(b.n>1?', '+b.n+'번 나눠 결제':'')+')':(b.n>1?b.n+'번 나눠 결제':''))+(st==='part'?' · 청구 '+man(b.bill||want)+'원 중 '+man(b.paid)+'원':'')+(st==='cx'?'결제 취소됨':'')});
+      });
+    });
+    return by;
+  }
+  function render(d){
+    var by=build(d.rows||[]);
+    var names=Object.keys(by).sort(function(a,b){var x=ORDER.indexOf(a),y=ORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b,'ko')});
+    var tot=0,cnt=0,people={},tiles='',secs='';
+    names.forEach(function(c,i){
+      var R=by[c].sort(function(a,b){return (a.st==='cx')-(b.st==='cx')||a.name.localeCompare(b.name,'ko')});
+      var live=R.filter(function(r){return r.st!=='cx'}), sum=live.reduce(function(a,r){return a+r.amt},0);
+      tot+=sum;cnt+=live.length;live.forEach(function(r){people[r.name]=1});
+      tiles+='<a class="tile" href="#t'+i+'"><span class="tile-n">'+esc(c)+'</span><span class="tile-v"><b>'+live.length+'</b>명</span><span class="tile-s">'+man(sum)+'원</span></a>';
+      secs+='<section class="t" id="t'+i+'"><header><h2>'+esc(c)+'</h2><span><b>결제 '+live.length+'명</b> · '+man(sum)+'원</span></header><div class="tw"><table><thead><tr><th>학생</th><th>금액</th><th>결제</th><th>결제한 때</th><th>메모</th></tr></thead><tbody>'+
+        R.map(function(r){return '<tr class="'+(r.st==='ok'?'':r.st)+'"><td class="nm">'+esc(r.name)+'</td><td>'+(r.st==='cx'?'-':man(r.amt)+'원')+'</td><td><span class="pill">'+(r.st==='ok'?'✓ 결제 완료':r.st==='part'?'일부 결제':'취소')+'</span></td><td>'+esc(String(r.last).slice(5,16).replace('-','/'))+'</td><td class="memo">'+esc(r.memo)+'</td></tr>'}).join('')+
+        '</tbody></table></div></section>';
+    });
+    $('sum').innerHTML=names.length?'<b>'+man(tot)+'원</b><span>결제 '+cnt+'건 · 학생 '+Object.keys(people).length+'명</span>':'<span>아직 올린 결제내역이 없습니다. 아래에서 결제선생 파일을 올려 주세요.</span>';
+    $('upd').textContent=d.updated?'마지막으로 올린 때: '+d.updated:'';
+    $('tiles').innerHTML=tiles;$('secs').innerHTML=secs;
+  }
+  function load(key){
+    var body=new URLSearchParams();body.set('a','paylist');body.set('key',key);   // 비밀번호가 주소에 남지 않게 POST
+    return fetch(API,{method:'POST',body:body,redirect:'follow'}).then(function(r){return r.json()});
+  }
+  function why(e){return e==='key'?'비밀번호가 맞지 않습니다.':(e||'불러오지 못했습니다.')}
+
+  $('login').addEventListener('submit',function(ev){
+    ev.preventDefault();var k=$('key').value.trim();if(!k)return;
+    $('go').disabled=true;say($('lmsg'),'불러오는 중입니다…');
+    load(k).then(function(d){
+      if(!d.ok){say($('lmsg'),why(d.error),'err');return}
+      KEY=k;try{sessionStorage.setItem('payk',k)}catch(e){}
+      say($('lmsg'),'');$('login').hidden=true;$('view').hidden=false;render(d);
+    }).catch(function(){say($('lmsg'),'연결하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.','err')}).then(function(){$('go').disabled=false});
+  });
+  $('out').addEventListener('click',function(){KEY='';try{sessionStorage.removeItem('payk')}catch(e){}$('key').value='';$('upkey').value='';$('view').hidden=true;$('login').hidden=false;$('secs').innerHTML='';$('tiles').innerHTML='';$('sum').innerHTML=''});
+
+  /* 결제선생 엑셀 → 필요한 칸만 뽑는다. 전화번호·카드 정보는 서버로 보내지 않는다. */
+  function parse(buf){
+    var wb=XLSX.read(buf,{type:'array'}), ws=wb.Sheets[wb.SheetNames[0]];
+    var A=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+    var hi=-1;for(var i=0;i<Math.min(A.length,10);i++){if(A[i].indexOf('승인번호')>=0&&A[i].indexOf('결제상태')>=0){hi=i;break}}
+    if(hi<0)throw new Error('결제선생 「결제내역」 파일이 아닌 것 같습니다. (결제상태·승인번호 칸이 없습니다)');
+    var H=A[hi],col=function(n){return H.indexOf(n)};
+    var c={st:col('결제상태'),at:col('결제일시'),cx:col('취소일시'),bill:col('청구금액(원)'),paid:col('결제금액(원)'),no:col('승인번호'),how:col('결제수단'),name:col('이름'),item:col('품목(청구사유)')};
+    if(c.name<0||c.paid<0||c.item<0)throw new Error('파일의 칸 이름이 달라 읽지 못했습니다. 결제선생에서 내려받은 그대로 올려 주세요.');
+    var num=function(v){return Number(String(v).replace(/[^0-9.-]/g,''))||0}, out=[];
+    for(var j=hi+1;j<A.length;j++){var r=A[j];if(!r||!String(r[c.no]||'').trim())continue;
+      out.push({st:String(r[c.st]).trim(),at:String(r[c.at]).trim(),cx:c.cx<0?'':String(r[c.cx]).trim(),bill:num(r[c.bill]),paid:num(r[c.paid]),no:String(r[c.no]).trim(),how:c.how<0?'':String(r[c.how]).trim(),name:String(r[c.name]).trim(),item:String(r[c.item]).trim()})}
+    if(!out.length)throw new Error('파일에 결제 줄이 없습니다.');
+    return out;
+  }
+  $('up').addEventListener('submit',function(ev){
+    ev.preventDefault();var f=$('file').files[0],uk=$('upkey').value.trim();if(!f||!uk)return;
+    if(typeof XLSX==='undefined'){say($('umsg'),'엑셀 읽는 도구를 불러오지 못했습니다. 새로 고침 한 뒤 다시 해 주세요.','err');return}
+    $('upgo').disabled=true;say($('umsg'),'파일을 읽는 중입니다…');
+    f.arrayBuffer().then(function(buf){
+      var rows=parse(buf);say($('umsg'),rows.length+'줄을 올리는 중입니다…');
+      var body=new URLSearchParams();body.set('a','payup');body.set('key',uk);body.set('rows',JSON.stringify(rows));
+      return fetch(API,{method:'POST',body:body,redirect:'follow'}).then(function(r){return r.json()});
+    }).then(function(d){
+      if(!d.ok){say($('umsg'),why(d.error),'err');return}
+      say($('umsg'),'올렸습니다. 새 결제 '+d.added+'건, 바뀐 것 '+d.changed+'건 (모두 '+d.total+'줄).'+(d.skipped?' 날짜 모양이 달라 건너뛴 줄 '+d.skipped+'개 — 결제선생에서 내려받은 파일을 그대로 올려 주세요.':''),'ok');$('file').value='';
+      return load(KEY).then(function(x){if(x.ok)render(x)});
+    }).catch(function(e){say($('umsg'),(e&&e.message)||'올리지 못했습니다. 다시 해 주세요.','err')}).then(function(){$('upgo').disabled=false});
+  });
+  var saved='';try{saved=sessionStorage.getItem('payk')||''}catch(e){}
+  if(saved){$('key').value=saved;$('go').click()}
+})();
+</script>
+</body>
+</html>
