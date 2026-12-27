@@ -42,7 +42,7 @@ tr.part td.nm{border-left-color:#e0a030}tr.wait td.nm{border-left-color:#c9cfd8}
 .wait .pill{background:#eceff3;color:#5b6677}section.t header i.w{font-style:normal;color:#9a5b00;font-weight:700}tr.cx td.nm{border-left-color:transparent;text-decoration:line-through}tr.cx td{color:var(--off)}
 td.memo{color:var(--sub);font-size:13px}
 td.bl{white-space:nowrap}.bill{display:inline-block;font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:5px 11px;border:1px dashed #b9c1cc;background:#fff;color:#7a8494}
-.bill.on{border:1px solid #2f6fd0;background:#eaf2ff;color:#1f55a8}button.bill{cursor:pointer;min-height:32px}button.bill:hover{border-color:#2f6fd0;color:#1f55a8}button.bill:disabled{opacity:.6;cursor:default}button.bill:focus-visible{outline:2px solid #2f6fd0;outline-offset:2px}
+.bill.on{border:1px solid #2f6fd0;background:#eaf2ff;color:#1f55a8}button.bill{cursor:pointer;min-height:32px}button.bill.pay{border-style:solid;border-color:#cfd6df;color:#3c4656;margin-left:4px}button.bill.pay:hover{border-color:var(--ok);color:var(--ok)}button.bill:hover{border-color:#2f6fd0;color:#1f55a8}button.bill:disabled{opacity:.6;cursor:default}button.bill:focus-visible{outline:2px solid #2f6fd0;outline-offset:2px}
 td.amt{white-space:nowrap}td.amt .due{color:#9a5b00}
 td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .pill{display:inline-block;white-space:nowrap;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;background:var(--ok-bg);color:var(--ok)}
@@ -73,7 +73,7 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
     </div>
     <div class="tiles" id="tiles" style="margin-top:18px"></div>
     <div id="secs" style="display:flex;flex-direction:column;gap:18px;margin-top:18px"></div>
-    <p class="foot" style="margin-top:18px">홈페이지에서 수강 신청을 하면 바로 「입금 미확인」으로 나타나고, 결제선생 파일을 올리면 「결제 완료」로 바뀝니다. 결제는 결제선생 카드 결제만 잡히므로, 계좌이체·현금으로 낸 학생은 「입금 미확인」으로 남습니다. 초록 = 결제 완료, 노랑 = 일부만 결제, 회색 = 입금 미확인(금액은 낼 수강료), 「청구서」 칸 = 결제선생 청구서를 보냈는지(담당자가 보낸 뒤 눌러서 표시), 줄 그은 이름 = 결제 취소.</p>
+    <p class="foot" style="margin-top:18px">홈페이지에서 수강 신청을 하면 바로 「입금 미확인」으로 나타나고, 결제선생 파일을 올리면 「결제 완료」로 바뀝니다. 결제는 결제선생 카드 결제만 자동으로 잡힙니다. 계좌이체·현금으로 받았거나 파일을 올리기 전이면 담당자가 「결제 완료로」를 눌러 손으로 표시합니다. 초록 = 결제 완료, 노랑 = 일부만 결제, 회색 = 입금 미확인(금액은 낼 수강료), 「청구서」 칸 = 결제선생 청구서를 보냈는지(담당자가 보낸 뒤 눌러서 표시), 줄 그은 이름 = 결제 취소.</p>
 
     <form class="box" id="up" style="margin-top:18px" autocomplete="off">
       <h2>결제내역 올리기 (학원 담당자)</h2>
@@ -124,12 +124,15 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
     return by;
   }
   /* 수강 신청자 중 결제가 안 보이는 학생을 「입금 미확인」으로 끼워 넣는다 */
-  function addApps(by,apps){
+  function addApps(by,apps,manual){
+    manual=manual||{};
     (apps||[]).forEach(function(a){
       var c=String(a.course||'').trim(),n=String(a.name||'').trim();
       if(!c||!n||HIDE.test(c))return;
       var L=by[c]||(by[c]=[]);
       if(L.some(function(r){return r.name.trim()===n}))return;   // 결제했거나 결제를 취소한 학생은 그 줄 하나만 보인다
+      var mt=manual[n+'|'+c];                                   // 담당자가 손으로 「결제 완료」 표시한 줄(결제선생 파일을 올리기 전·계좌이체)
+      if(mt){L.push({name:n,st:'ok',amt:fee(c),last:'',manual:true,memo:'손으로 결제 완료 표시 ('+String(mt).replace('-','/')+') · 결제선생 파일에는 아직 없음'});return}
       L.push({name:n,st:'wait',amt:0,last:'',memo:(a.at?'신청 '+a.at:'')+(a.note?(a.at?' · ':'')+a.note:'')});
     });
     return by;
@@ -137,11 +140,11 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
   var LAST=null,BY={},VIEWKEY='';
   function render(d){
     LAST=d;
-    var by=addApps(build(d.rows||[]),d.apps);BY=by;
+    var by=addApps(build(d.rows||[]),d.apps,d.manual);BY=by;
     VIEWKEY=d.viewKey||(d.canEdit?'':KEY);$('cpv').hidden=!VIEWKEY;$('cpu').hidden=!d.canEdit;   // 담당자는 두 링크, 선생님은 보기 링크만
     var SENT=d.sent||{},EDIT=!!d.canEdit;     // 청구서(결제창) 보냄 표시: 담당자 링크에서만 눌러 바꾼다
-    var bill=function(r,c){if(r.st!=='wait')return '';if(d.sentError)return '<span class="bill">확인 불가</span>';var t=SENT[String(r.name).trim()+'|'+c],lab=t?'✓ 보냄 '+esc(String(t).replace('-','/')):'안 보냄';
-      return EDIT?'<button type="button" class="bill'+(t?' on':'')+'" data-n="'+esc(String(r.name).trim())+'" data-on="'+(t?'1':'')+'" title="누르면 '+(t?'「안 보냄」으로 되돌립니다':'「보냄」으로 표시합니다')+'">'+lab+'</button>':'<span class="bill'+(t?' on':'')+'">'+lab+'</span>'};
+    var bill=function(r,c){if(r.manual)return EDIT?'<button type="button" class="bill" data-k="paid" data-on="1" data-n="'+esc(String(r.name).trim())+'" data-c="'+esc(c)+'" title="손으로 한 결제 완료 표시를 지웁니다">표시 취소</button>':'';if(r.st!=='wait')return '';if(d.sentError)return '<span class="bill">확인 불가</span>';var t=SENT[String(r.name).trim()+'|'+c],lab=t?'✓ 보냄 '+esc(String(t).replace('-','/')):'안 보냄';
+      return EDIT?'<button type="button" class="bill'+(t?' on':'')+'" data-n="'+esc(String(r.name).trim())+'" data-on="'+(t?'1':'')+'" title="누르면 '+(t?'「안 보냄」으로 되돌립니다':'「보냄」으로 표시합니다')+'">'+lab+'</button> <button type="button" class="bill pay" data-k="paid" data-n="'+esc(String(r.name).trim())+'" data-c="'+esc(c)+'" title="결제선생 파일을 올리기 전이거나 계좌이체로 받았을 때 손으로 표시합니다">결제 완료로</button>':'<span class="bill'+(t?' on':'')+'">'+lab+'</span>'};
     var PH=d.phones||null;                    // 담당자 링크로 열었을 때만 서버가 연락처를 준다
     var tel=function(n){var t=PH&&PH[String(n).trim()];return t?'<a class="tel" href="tel:'+esc(t.replace(/-/g,''))+'">'+esc(t)+'</a>':'-'};
     var names=Object.keys(by).sort(function(a,b){var x=ORDER.indexOf(a),y=ORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b,'ko')});
@@ -163,14 +166,17 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
   /* 청구서 보냄 표시 누르기: 그 학생의 입금 미확인 과목을 한꺼번에 바꾼다(청구서 한 장에 여러 과목이 들어가므로) */
   $('secs').addEventListener('click',function(ev){
     var b=ev.target.closest?ev.target.closest('button.bill'):null;if(!b||!LAST||!KEY||b.disabled)return;
-    var n=b.getAttribute('data-n'),on=!b.getAttribute('data-on'),cs=[];
-    Object.keys(BY).forEach(function(c){if(BY[c].some(function(r){return r.st==='wait'&&String(r.name).trim()===n}))cs.push(c)});
+    var n=b.getAttribute('data-n'),on=!b.getAttribute('data-on'),cs=[],paid=b.getAttribute('data-k')==='paid';
+    if(paid){                                                  // 손 결제 표시는 그 과목 한 줄만 바꾼다
+      var pc=b.getAttribute('data-c');if(!pc)return;cs=[pc];
+      if(!window.confirm(n+' · '+pc+'\n'+(on?'결제 완료로 표시할까요? (입금 확인 문자는 나가지 않습니다)':'손으로 한 결제 완료 표시를 지울까요?')))return;
+    }else Object.keys(BY).forEach(function(c){if(BY[c].some(function(r){return r.st==='wait'&&String(r.name).trim()===n}))cs.push(c)});
     if(!cs.length)return;
     b.disabled=true;b.textContent='저장 중…';
-    var body=new URLSearchParams();body.set('a','paysent');body.set('key',KEY);body.set('name',n);body.set('on',on?'1':'0');body.set('courses',JSON.stringify(cs));
+    var body=new URLSearchParams();body.set('a','paysent');body.set('key',KEY);body.set('name',n);body.set('on',on?'1':'0');body.set('courses',JSON.stringify(cs));if(paid)body.set('kind','paid');
     fetch(API,{method:'POST',body:body,redirect:'follow'}).then(function(r){return r.json()}).then(function(d){
       if(!d.ok)throw new Error(d.error==='key'?'담당자 링크로 열어야 표시를 바꿀 수 있습니다.':(d.error||'저장하지 못했습니다.'));
-      LAST.sent=d.sent||{};render(LAST);
+      LAST.sent=d.sent||{};LAST.manual=d.manual||{};render(LAST);
     }).catch(function(e){alert((e&&e.message)||'저장하지 못했습니다. 다시 눌러 주세요.');render(LAST)});
   });
   /* 링크 복사: 받은 사람이 누르면 비밀번호 없이 열린다 */
