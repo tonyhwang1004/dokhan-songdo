@@ -175,7 +175,7 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
     b.disabled=true;b.textContent='저장 중…';
     var body=new URLSearchParams();body.set('a','paysent');body.set('key',KEY);body.set('name',n);body.set('on',on?'1':'0');body.set('courses',JSON.stringify(cs));if(paid)body.set('kind','paid');
     fetch(API,{method:'POST',body:body,redirect:'follow'}).then(function(r){return r.json()}).then(function(d){
-      if(!d.ok)throw new Error(d.error==='key'?'담당자 링크로 열어야 표시를 바꿀 수 있습니다.':(d.error||'저장하지 못했습니다.'));
+      if(!d.ok)throw new Error(d.error==='lock'?why('lock'):d.error==='key'?'담당자 링크로 열어야 표시를 바꿀 수 있습니다.':(d.error||'저장하지 못했습니다.'));
       LAST.sent=d.sent||{};LAST.manual=d.manual||{};render(LAST);
       if(paid&&on)say($('cpmsg'),d.textsError?'⚠ 표시는 됐지만 입금 확인 문자 준비에 실패했습니다. 직접 연락해 주세요.':(d.texts?'결제 완료로 표시했습니다. 입금 확인 문자 '+d.texts+'통이 곧 나갑니다.':'결제 완료로 표시했습니다. (문자는 나가지 않습니다: 이미 보냈거나 번호가 없습니다)'),d.textsError?'err':'ok');
     }).catch(function(e){alert((e&&e.message)||'저장하지 못했습니다. 다시 눌러 주세요.');render(LAST)});
@@ -193,14 +193,19 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
     var body=new URLSearchParams();body.set('a','paylist');body.set('key',key);   // 비밀번호가 주소에 남지 않게 POST
     return fetch(API,{method:'POST',body:body,redirect:'follow'}).then(function(r){return r.json()});
   }
-  function why(e){return e==='lock'?'비밀번호를 여러 번 틀려 30분 동안 잠겼습니다. 30분 뒤에 다시 넣거나, 받은 링크로 열어 주세요.':e==='key'?'비밀번호가 맞지 않습니다. 보기 전용 링크로는 올릴 수 없습니다.':(e||'불러오지 못했습니다.')}
+  var FRESH='';   // 담당자 기기에서 방금 누른 보기 링크(기억한 값이 안 될 때 대신 씀)
+  function why(e){return e==='lock'?'비밀번호를 여러 번 틀려 잠시 잠겼습니다. 30분쯤 뒤에 다시 넣거나, 받은 링크로 열어 주세요.':e==='key'?'비밀번호가 맞지 않습니다. 보기 전용 링크로는 올릴 수 없습니다.':(e||'불러오지 못했습니다.')}
 
   $('login').addEventListener('submit',function(ev){
     ev.preventDefault();var k=$('key').value.trim();if(!k)return;
     $('go').disabled=true;say($('lmsg'),'불러오는 중입니다…');
     load(k).then(function(d){
-      if(!d.ok){say($('lmsg'),why(d.error),'err');return}
-      KEY=k;try{localStorage.setItem('payk',k)}catch(e){}
+      if(!d.ok){
+        if(d.error==='key'){try{if(localStorage.getItem('payk')===k)localStorage.removeItem('payk')}catch(e){}}   // 바뀐 옛 비밀번호를 열 때마다 다시 보내지 않게
+        if(FRESH&&FRESH!==k){var f=FRESH;FRESH='';$('key').value=f;setTimeout(function(){$('go').click()},0);return}   // 기억한 값이 막혔으면 방금 누른 링크로 다시
+        if(d.error==='key')$('key').value='';
+        say($('lmsg'),why(d.error),'err');return}
+      FRESH='';KEY=k;try{localStorage.setItem('payk',k)}catch(e){}
       say($('lmsg'),'');$('login').hidden=true;$('view').hidden=false;render(d);
     }).catch(function(){say($('lmsg'),'연결하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.','err')}).then(function(){$('go').disabled=false});
   });
@@ -238,7 +243,7 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
   /* 링크 끝에 #열쇠 가 붙어 있으면 이 기기에 기억하고 주소에서는 지운다 → 다음부터 비밀번호를 치지 않는다 */
   var saved='',h=(location.hash||'').replace(/^#/,'');
   if(/^((dk|up)-[a-z0-9]{8,}|\d{4,8})$/.test(h)){var had='';try{had=localStorage.getItem('payk')||''}catch(e){}
-    if(/^(up-|\d{4,8}$)/.test(had)&&/^dk-/.test(h))h=had;      // 담당자 기기에서 보기 링크를 눌러 봐도 담당자 권한이 사라지지 않게
+    if(/^(up-|\d{4,8}$)/.test(had)&&/^dk-/.test(h)){FRESH=h;h=had}      // 담당자 기기에서 보기 링크를 눌러 봐도 담당자 권한이 사라지지 않게
     try{localStorage.setItem('payk',h)}catch(e){}saved=h;try{history.replaceState(null,'',location.pathname)}catch(e){}}
   if(!saved)try{saved=localStorage.getItem('payk')||''}catch(e){}
   if(saved){$('key').value=saved;$('go').click()}
