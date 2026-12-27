@@ -65,6 +65,11 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
     <div class="box">
       <div class="sum" id="sum"></div>
       <p class="foot" id="upd" style="margin:6px 0 0"></p>
+      <p id="links" style="margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <button type="button" class="ghost" id="cpv">🔗 보기 링크 복사 (선생님용)</button>
+        <button type="button" class="ghost" id="cpu" hidden>🔗 담당자 링크 복사 (연락처·올리기 포함)</button>
+        <span class="msg" id="cpmsg" role="status"></span>
+      </p>
     </div>
     <div class="tiles" id="tiles" style="margin-top:18px"></div>
     <div id="secs" style="display:flex;flex-direction:column;gap:18px;margin-top:18px"></div>
@@ -129,10 +134,11 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
     });
     return by;
   }
-  var LAST=null,BY={};
+  var LAST=null,BY={},VIEWKEY='';
   function render(d){
     LAST=d;
     var by=addApps(build(d.rows||[]),d.apps);BY=by;
+    VIEWKEY=d.viewKey||(d.canEdit?'':KEY);$('cpv').hidden=!VIEWKEY;$('cpu').hidden=!d.canEdit;   // 담당자는 두 링크, 선생님은 보기 링크만
     var SENT=d.sent||{},EDIT=!!d.canEdit;     // 청구서(결제창) 보냄 표시: 담당자 링크에서만 눌러 바꾼다
     var bill=function(r,c){if(r.st!=='wait')return '';if(d.sentError)return '<span class="bill">확인 불가</span>';var t=SENT[String(r.name).trim()+'|'+c],lab=t?'✓ 보냄 '+esc(String(t).replace('-','/')):'안 보냄';
       return EDIT?'<button type="button" class="bill'+(t?' on':'')+'" data-n="'+esc(String(r.name).trim())+'" data-on="'+(t?'1':'')+'" title="누르면 '+(t?'「안 보냄」으로 되돌립니다':'「보냄」으로 표시합니다')+'">'+lab+'</button>':'<span class="bill'+(t?' on':'')+'">'+lab+'</span>'};
@@ -167,6 +173,15 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
       LAST.sent=d.sent||{};render(LAST);
     }).catch(function(e){alert((e&&e.message)||'저장하지 못했습니다. 다시 눌러 주세요.');render(LAST)});
   });
+  /* 링크 복사: 받은 사람이 누르면 비밀번호 없이 열린다 */
+  function copyLink(k,what){
+    if(!k)return;var url=location.origin+location.pathname+'#'+k;
+    var done=function(){say($('cpmsg'),what+' 링크를 복사했습니다. 카톡·문자에 붙여 넣으세요.','ok')};
+    var old=function(){var t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);if(ok)done();else say($('cpmsg'),'자동 복사가 안 되는 화면입니다. 이 주소를 길게 눌러 복사하세요: '+url,'err')};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,old);else old();
+  }
+  $('cpv').addEventListener('click',function(){copyLink(VIEWKEY,'보기')});
+  $('cpu').addEventListener('click',function(){if(LAST&&LAST.canEdit)copyLink(KEY,'담당자')});
   function load(key){
     var body=new URLSearchParams();body.set('a','paylist');body.set('key',key);   // 비밀번호가 주소에 남지 않게 POST
     return fetch(API,{method:'POST',body:body,redirect:'follow'}).then(function(r){return r.json()});
@@ -215,7 +230,9 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
   });
   /* 링크 끝에 #열쇠 가 붙어 있으면 이 기기에 기억하고 주소에서는 지운다 → 다음부터 비밀번호를 치지 않는다 */
   var saved='',h=(location.hash||'').replace(/^#/,'');
-  if(/^(dk|up)-[a-z0-9]{8,}$/.test(h)){try{localStorage.setItem('payk',h)}catch(e){}saved=h;try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  if(/^(dk|up)-[a-z0-9]{8,}$/.test(h)){var had='';try{had=localStorage.getItem('payk')||''}catch(e){}
+    if(/^up-/.test(had)&&/^dk-/.test(h))h=had;      // 담당자 기기에서 보기 링크를 눌러 봐도 담당자 권한이 사라지지 않게
+    try{localStorage.setItem('payk',h)}catch(e){}saved=h;try{history.replaceState(null,'',location.pathname)}catch(e){}}
   if(!saved)try{saved=localStorage.getItem('payk')||''}catch(e){}
   if(saved){$('key').value=saved;$('go').click()}
 })();
