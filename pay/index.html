@@ -41,6 +41,7 @@ td.nm{font-weight:700;white-space:nowrap;border-left:5px solid var(--ok)}
 tr.part td.nm{border-left-color:#e0a030}tr.wait td.nm{border-left-color:#c9cfd8}tr.wait td{background:#fafbfc}
 .wait .pill{background:#eceff3;color:#5b6677}section.t header i.w{font-style:normal;color:#9a5b00;font-weight:700}tr.cx td.nm{border-left-color:transparent;text-decoration:line-through}tr.cx td{color:var(--off)}
 td.memo{color:var(--sub);font-size:13px}
+td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .pill{display:inline-block;white-space:nowrap;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;background:var(--ok-bg);color:var(--ok)}
 .part .pill{background:var(--warn-bg);color:var(--warn)}.cx .pill{background:transparent;color:var(--off);border:1px solid var(--line)}
 .foot{color:var(--sub);font-size:13px}
@@ -127,6 +128,8 @@ td.memo{color:var(--sub);font-size:13px}
   }
   function render(d){
     var by=addApps(build(d.rows||[]),d.apps);
+    var PH=d.phones||null;                    // 담당자 링크로 열었을 때만 서버가 연락처를 준다
+    var tel=function(n){var t=PH&&PH[String(n).trim()];return t?'<a class="tel" href="tel:'+esc(t.replace(/-/g,''))+'">'+esc(t)+'</a>':'-'};
     var names=Object.keys(by).sort(function(a,b){var x=ORDER.indexOf(a),y=ORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b,'ko')});
     var tot=0,cnt=0,waitAll=0,people={},tiles='',secs='',RK={ok:0,part:1,wait:2,cx:3};
     names.forEach(function(c,i){
@@ -135,12 +138,12 @@ td.memo{color:var(--sub);font-size:13px}
       if(!R.length)return;
       tot+=sum;cnt+=live.length;waitAll+=wait.length;live.forEach(function(r){people[r.name]=1});
       tiles+='<a class="tile" href="#t'+i+'"><span class="tile-n">'+esc(c)+'</span><span class="tile-v"><b>'+live.length+'</b> / '+(live.length+wait.length)+'명</span><span class="tile-s">'+man(sum)+'원'+(wait.length?' · 미확인 '+wait.length+'명':'')+'</span></a>';
-      secs+='<section class="t" id="t'+i+'"><header><h2>'+esc(c)+'</h2><span><b>결제 '+live.length+'명</b> · '+man(sum)+'원'+(wait.length?' · <i class="w">입금 미확인 '+wait.length+'명</i>':'')+'</span></header><div class="tw"><table><thead><tr><th>학생</th><th>금액</th><th>결제</th><th>결제한 때</th><th>메모</th></tr></thead><tbody>'+
-        R.map(function(r){return '<tr class="'+(r.st==='ok'?'':r.st)+'"><td class="nm">'+esc(r.name)+'</td><td>'+(r.st==='cx'||r.st==='wait'?'-':man(r.amt)+'원')+'</td><td><span class="pill">'+(r.st==='ok'?'✓ 결제 완료':r.st==='part'?'일부 결제':r.st==='wait'?'입금 미확인':'취소')+'</span></td><td>'+esc(String(r.last).slice(5,16).replace('-','/'))+'</td><td class="memo">'+esc(r.memo)+'</td></tr>'}).join('')+
+      secs+='<section class="t" id="t'+i+'"><header><h2>'+esc(c)+'</h2><span><b>결제 '+live.length+'명</b> · '+man(sum)+'원'+(wait.length?' · <i class="w">입금 미확인 '+wait.length+'명</i>':'')+'</span></header><div class="tw"><table><thead><tr><th>학생</th>'+(PH?'<th>학부모 연락처</th>':'')+'<th>금액</th><th>결제</th><th>결제한 때</th><th>메모</th></tr></thead><tbody>'+
+        R.map(function(r){return '<tr class="'+(r.st==='ok'?'':r.st)+'"><td class="nm">'+esc(r.name)+'</td>'+(PH?'<td class="ph">'+tel(r.name)+'</td>':'')+'<td>'+(r.st==='cx'||r.st==='wait'?'-':man(r.amt)+'원')+'</td><td><span class="pill">'+(r.st==='ok'?'✓ 결제 완료':r.st==='part'?'일부 결제':r.st==='wait'?'입금 미확인':'취소')+'</span></td><td>'+esc(String(r.last).slice(5,16).replace('-','/'))+'</td><td class="memo">'+esc(r.memo)+'</td></tr>'}).join('')+
         '</tbody></table></div></section>';
     });
     $('sum').innerHTML=names.length?'<b>'+man(tot)+'원</b><span>결제 '+cnt+'건 · 학생 '+Object.keys(people).length+'명'+(waitAll?' · 입금 미확인 '+waitAll+'건':'')+'</span>':'<span>아직 올린 결제내역이 없습니다. 아래에서 결제선생 파일을 올려 주세요.</span>';
-    $('upd').textContent=(d.updated?'마지막으로 올린 때: '+d.updated:'')+(d.appsError?' · ⚠ 수강 신청 명단을 읽지 못했습니다. 입금 미확인 학생이 빠져 있을 수 있으니 새로 고침 해 주세요.':'');
+    $('upd').textContent=(d.updated?'마지막으로 올린 때: '+d.updated:'')+(d.appsError?' · ⚠ 수강 신청 명단을 읽지 못했습니다. 입금 미확인 학생이 빠져 있을 수 있으니 새로 고침 해 주세요.':'')+(d.phonesError?' · ⚠ 연락처를 읽지 못했습니다. 새로 고침 해 주세요.':'');
     $('tiles').innerHTML=tiles;$('secs').innerHTML=secs;
   }
   function load(key){
@@ -160,18 +163,18 @@ td.memo{color:var(--sub);font-size:13px}
   });
   $('out').addEventListener('click',function(){KEY='';try{localStorage.removeItem('payk')}catch(e){}$('key').value='';$('upkey').value='';$('view').hidden=true;$('login').hidden=false;$('secs').innerHTML='';$('tiles').innerHTML='';$('sum').innerHTML=''});
 
-  /* 결제선생 엑셀 → 필요한 칸만 뽑는다. 전화번호·카드 정보는 서버로 보내지 않는다. */
+  /* 결제선생 엑셀 → 필요한 칸만 뽑는다. 카드 정보는 서버로 보내지 않는다. 전화번호는 12/27부터 보낸다(연락처 칸·입금 확인 문자용). */
   function parse(buf){
     var wb=XLSX.read(buf,{type:'array'}), ws=wb.Sheets[wb.SheetNames[0]];
     var A=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
     var hi=-1;for(var i=0;i<Math.min(A.length,10);i++){if(A[i].indexOf('승인번호')>=0&&A[i].indexOf('결제상태')>=0){hi=i;break}}
     if(hi<0)throw new Error('결제선생 「결제내역」 파일이 아닌 것 같습니다. (결제상태·승인번호 칸이 없습니다)');
     var H=A[hi],col=function(n){return H.indexOf(n)};
-    var c={st:col('결제상태'),at:col('결제일시'),cx:col('취소일시'),bill:col('청구금액(원)'),paid:col('결제금액(원)'),no:col('승인번호'),how:col('결제수단'),name:col('이름'),item:col('품목(청구사유)')};
+    var c={st:col('결제상태'),at:col('결제일시'),cx:col('취소일시'),bill:col('청구금액(원)'),paid:col('결제금액(원)'),no:col('승인번호'),how:col('결제수단'),name:col('이름'),item:col('품목(청구사유)'),tel:col('전화번호')};
     if(c.name<0||c.paid<0||c.item<0)throw new Error('파일의 칸 이름이 달라 읽지 못했습니다. 결제선생에서 내려받은 그대로 올려 주세요.');
     var num=function(v){return Number(String(v).replace(/[^0-9.-]/g,''))||0}, out=[];
     for(var j=hi+1;j<A.length;j++){var r=A[j];if(!r||!String(r[c.no]||'').trim())continue;
-      out.push({st:String(r[c.st]).trim(),at:String(r[c.at]).trim(),cx:c.cx<0?'':String(r[c.cx]).trim(),bill:num(r[c.bill]),paid:num(r[c.paid]),no:String(r[c.no]).trim(),how:c.how<0?'':String(r[c.how]).trim(),name:String(r[c.name]).trim(),item:String(r[c.item]).trim()})}
+      out.push({st:String(r[c.st]).trim(),at:String(r[c.at]).trim(),cx:c.cx<0?'':String(r[c.cx]).trim(),bill:num(r[c.bill]),paid:num(r[c.paid]),no:String(r[c.no]).trim(),how:c.how<0?'':String(r[c.how]).trim(),name:String(r[c.name]).trim(),item:String(r[c.item]).trim(),tel:c.tel<0?'':String(r[c.tel]).trim()})}
     if(!out.length)throw new Error('파일에 결제 줄이 없습니다.');
     return out;
   }
@@ -185,7 +188,7 @@ td.memo{color:var(--sub);font-size:13px}
       return fetch(API,{method:'POST',body:body,redirect:'follow'}).then(function(r){return r.json()});
     }).then(function(d){
       if(!d.ok){say($('umsg'),why(d.error),'err');return}
-      say($('umsg'),'올렸습니다. 새 결제 '+d.added+'건, 바뀐 것 '+d.changed+'건 (모두 '+d.total+'줄).'+(d.skipped?' 날짜 모양이 달라 건너뛴 줄 '+d.skipped+'개 — 결제선생에서 내려받은 파일을 그대로 올려 주세요.':''),'ok');$('file').value='';
+      say($('umsg'),'올렸습니다. 새 결제 '+d.added+'건, 바뀐 것 '+d.changed+'건 (모두 '+d.total+'줄).'+(d.skipped?' 날짜 모양이 달라 건너뛴 줄 '+d.skipped+'개 — 결제선생에서 내려받은 파일을 그대로 올려 주세요.':'')+(d.texts?' 입금 확인 문자 대기 '+d.texts+'건.':'')+(d.textsError?' ⚠ 입금 확인 문자 준비에 실패했습니다. 이번에 새로 잡힌 결제는 자동 문자가 나가지 않으니 직접 연락해 주세요.':''),'ok');$('file').value='';
       return load(KEY).then(function(x){if(x.ok)render(x)});
     }).catch(function(e){say($('umsg'),(e&&e.message)||'올리지 못했습니다. 다시 해 주세요.','err')}).then(function(){$('upgo').disabled=false});
   });
