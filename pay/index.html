@@ -38,7 +38,8 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th{font-size:12.5px;font-weight:500;color:var(--sub);text-align:left;padding:8px 12px;background:var(--bg);white-space:nowrap}
 td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}
 td.nm{font-weight:700;white-space:nowrap;border-left:5px solid var(--ok)}
-tr.part td.nm{border-left-color:#e0a030}tr.cx td.nm{border-left-color:transparent;text-decoration:line-through}tr.cx td{color:var(--off)}
+tr.part td.nm{border-left-color:#e0a030}tr.wait td.nm{border-left-color:#c9cfd8}tr.wait td{background:#fafbfc}
+.wait .pill{background:#eceff3;color:#5b6677}section.t header i.w{font-style:normal;color:#9a5b00;font-weight:700}tr.cx td.nm{border-left-color:transparent;text-decoration:line-through}tr.cx td{color:var(--off)}
 td.memo{color:var(--sub);font-size:13px}
 .pill{display:inline-block;white-space:nowrap;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;background:var(--ok-bg);color:var(--ok)}
 .part .pill{background:var(--warn-bg);color:var(--warn)}.cx .pill{background:transparent;color:var(--off);border:1px solid var(--line)}
@@ -63,7 +64,7 @@ td.memo{color:var(--sub);font-size:13px}
     </div>
     <div class="tiles" id="tiles" style="margin-top:18px"></div>
     <div id="secs" style="display:flex;flex-direction:column;gap:18px;margin-top:18px"></div>
-    <p class="foot" style="margin-top:18px">결제선생 카드 결제만 보입니다. 계좌이체·현금으로 낸 학생은 여기에 나오지 않습니다. 초록 = 결제 완료, 노랑 = 일부만 결제, 줄 그은 이름 = 결제 취소.</p>
+    <p class="foot" style="margin-top:18px">홈페이지에서 수강 신청을 하면 바로 「입금 미확인」으로 나타나고, 결제선생 파일을 올리면 「결제 완료」로 바뀝니다. 결제는 결제선생 카드 결제만 잡히므로, 계좌이체·현금으로 낸 학생은 「입금 미확인」으로 남습니다. 초록 = 결제 완료, 노랑 = 일부만 결제, 회색 = 입금 미확인, 줄 그은 이름 = 결제 취소.</p>
 
     <form class="box" id="up" style="margin-top:18px" autocomplete="off">
       <h2>결제내역 올리기 (학원 담당자)</h2>
@@ -113,21 +114,33 @@ td.memo{color:var(--sub);font-size:13px}
     });
     return by;
   }
+  /* 수강 신청자 중 결제가 안 보이는 학생을 「입금 미확인」으로 끼워 넣는다 */
+  function addApps(by,apps){
+    (apps||[]).forEach(function(a){
+      var c=String(a.course||'').trim(),n=String(a.name||'').trim();
+      if(!c||!n||HIDE.test(c))return;
+      var L=by[c]||(by[c]=[]);
+      if(L.some(function(r){return r.name.trim()===n}))return;   // 결제했거나 결제를 취소한 학생은 그 줄 하나만 보인다
+      L.push({name:n,st:'wait',amt:0,last:'',memo:(a.at?'신청 '+a.at:'')+(a.note?(a.at?' · ':'')+a.note:'')});
+    });
+    return by;
+  }
   function render(d){
-    var by=build(d.rows||[]);
+    var by=addApps(build(d.rows||[]),d.apps);
     var names=Object.keys(by).sort(function(a,b){var x=ORDER.indexOf(a),y=ORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b,'ko')});
-    var tot=0,cnt=0,people={},tiles='',secs='';
+    var tot=0,cnt=0,waitAll=0,people={},tiles='',secs='',RK={ok:0,part:1,wait:2,cx:3};
     names.forEach(function(c,i){
-      var R=by[c].sort(function(a,b){return (a.st==='cx')-(b.st==='cx')||a.name.localeCompare(b.name,'ko')});
-      var live=R.filter(function(r){return r.st!=='cx'}), sum=live.reduce(function(a,r){return a+r.amt},0);
-      tot+=sum;cnt+=live.length;live.forEach(function(r){people[r.name]=1});
-      tiles+='<a class="tile" href="#t'+i+'"><span class="tile-n">'+esc(c)+'</span><span class="tile-v"><b>'+live.length+'</b>명</span><span class="tile-s">'+man(sum)+'원</span></a>';
-      secs+='<section class="t" id="t'+i+'"><header><h2>'+esc(c)+'</h2><span><b>결제 '+live.length+'명</b> · '+man(sum)+'원</span></header><div class="tw"><table><thead><tr><th>학생</th><th>금액</th><th>결제</th><th>결제한 때</th><th>메모</th></tr></thead><tbody>'+
-        R.map(function(r){return '<tr class="'+(r.st==='ok'?'':r.st)+'"><td class="nm">'+esc(r.name)+'</td><td>'+(r.st==='cx'?'-':man(r.amt)+'원')+'</td><td><span class="pill">'+(r.st==='ok'?'✓ 결제 완료':r.st==='part'?'일부 결제':'취소')+'</span></td><td>'+esc(String(r.last).slice(5,16).replace('-','/'))+'</td><td class="memo">'+esc(r.memo)+'</td></tr>'}).join('')+
+      var R=by[c].sort(function(a,b){return RK[a.st]-RK[b.st]||a.name.localeCompare(b.name,'ko')});
+      var live=R.filter(function(r){return r.st==='ok'||r.st==='part'}), wait=R.filter(function(r){return r.st==='wait'}), sum=live.reduce(function(a,r){return a+r.amt},0);
+      if(!R.length)return;
+      tot+=sum;cnt+=live.length;waitAll+=wait.length;live.forEach(function(r){people[r.name]=1});
+      tiles+='<a class="tile" href="#t'+i+'"><span class="tile-n">'+esc(c)+'</span><span class="tile-v"><b>'+live.length+'</b> / '+(live.length+wait.length)+'명</span><span class="tile-s">'+man(sum)+'원'+(wait.length?' · 미확인 '+wait.length+'명':'')+'</span></a>';
+      secs+='<section class="t" id="t'+i+'"><header><h2>'+esc(c)+'</h2><span><b>결제 '+live.length+'명</b> · '+man(sum)+'원'+(wait.length?' · <i class="w">입금 미확인 '+wait.length+'명</i>':'')+'</span></header><div class="tw"><table><thead><tr><th>학생</th><th>금액</th><th>결제</th><th>결제한 때</th><th>메모</th></tr></thead><tbody>'+
+        R.map(function(r){return '<tr class="'+(r.st==='ok'?'':r.st)+'"><td class="nm">'+esc(r.name)+'</td><td>'+(r.st==='cx'||r.st==='wait'?'-':man(r.amt)+'원')+'</td><td><span class="pill">'+(r.st==='ok'?'✓ 결제 완료':r.st==='part'?'일부 결제':r.st==='wait'?'입금 미확인':'취소')+'</span></td><td>'+esc(String(r.last).slice(5,16).replace('-','/'))+'</td><td class="memo">'+esc(r.memo)+'</td></tr>'}).join('')+
         '</tbody></table></div></section>';
     });
-    $('sum').innerHTML=names.length?'<b>'+man(tot)+'원</b><span>결제 '+cnt+'건 · 학생 '+Object.keys(people).length+'명</span>':'<span>아직 올린 결제내역이 없습니다. 아래에서 결제선생 파일을 올려 주세요.</span>';
-    $('upd').textContent=d.updated?'마지막으로 올린 때: '+d.updated:'';
+    $('sum').innerHTML=names.length?'<b>'+man(tot)+'원</b><span>결제 '+cnt+'건 · 학생 '+Object.keys(people).length+'명'+(waitAll?' · 입금 미확인 '+waitAll+'건':'')+'</span>':'<span>아직 올린 결제내역이 없습니다. 아래에서 결제선생 파일을 올려 주세요.</span>';
+    $('upd').textContent=(d.updated?'마지막으로 올린 때: '+d.updated:'')+(d.appsError?' · ⚠ 수강 신청 명단을 읽지 못했습니다. 입금 미확인 학생이 빠져 있을 수 있으니 새로 고침 해 주세요.':'');
     $('tiles').innerHTML=tiles;$('secs').innerHTML=secs;
   }
   function load(key){
