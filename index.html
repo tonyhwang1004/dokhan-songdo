@@ -549,24 +549,16 @@ a[href^="tel:"]:not([class*="btn"]):not(.tel),a[href^="sms:"]:not([class*="btn"]
         <span class="tt__start">1/2 (토)</span><a class="tt__apply" href="#timetable" data-enroll="ryu">수강신청</a></div>
 
       <div class="tt__row"><span class="tt__day">토</span><span class="tt__time">19:00 – 22:00</span>
-        <div class="tt__subj"><small>통합사회</small><b>이예섭 T</b><em>토 · 일 반 중 하나 선택</em></div>
-        <span class="tt__start">12/26 (토)</span><a class="tt__apply" href="#timetable" data-enroll="lee">수강신청</a></div>
-
-      <div class="tt__row"><span class="tt__day">일</span><span class="tt__time">09:30 – 12:30</span>
-        <div class="tt__subj"><small>통합사회</small><b>이예섭 T</b><em>토 · 일 반 중 하나 선택</em></div>
-        <span class="tt__start">12/27 (일)</span><a class="tt__apply" href="#timetable" data-enroll="lee">수강신청</a></div>
-
-      <div class="tt__row"><span class="tt__day">일</span><span class="tt__time">14:00 – 17:00</span>
-        <div class="tt__subj"><small>수학</small><b>신연우 T</b><em>확률과 통계 특강</em></div>
-        <span class="tt__start tt__start--note">신청 시 안내</span><a class="tt__apply" href="#timetable" data-enroll="shin">수강신청</a></div>
+        <div class="tt__subj"><small>통합사회</small><b>이예섭 T</b></div>
+        <span class="tt__start">1/2 (토)</span><a class="tt__apply" href="#timetable" data-enroll="lee">수강신청</a></div>
 
       <div class="tt__row"><span class="tt__day">일</span><span class="tt__time">19:00 – 22:00</span>
         <div class="tt__subj"><small>수학</small><b>신연우 T</b></div>
-        <span class="tt__start">12/27 (일)</span><a class="tt__apply" href="#timetable" data-enroll="shin">수강신청</a></div>
+        <span class="tt__start">1/3 (일)</span><a class="tt__apply" href="#timetable" data-enroll="shin">수강신청</a></div>
 
-      <div class="tt__row"><span class="tt__day">특강</span><span class="tt__time">겨울방학 12주</span>
-        <div class="tt__subj"><small>통합과학</small><b>최한근 T</b><em>집중 특강</em></div>
-        <span class="tt__start tt__start--note">12/27 (일) 20:00<br>설명회에서 일정 안내</span><a class="tt__apply" href="#timetable" data-enroll="choi">수강신청</a></div>
+      <div class="tt__row"><span class="tt__day">일</span><span class="tt__time">19:00 – 22:00</span>
+        <div class="tt__subj"><small>통합과학</small><b>최한근 T</b><em>겨울방학 12주 집중 특강</em></div>
+        <span class="tt__start">1/3 (일)</span><a class="tt__apply" href="#timetable" data-enroll="choi">수강신청</a></div>
 
       <div class="tt__row"><span class="tt__day">논술</span><span class="tt__time">소수정예 2개 반</span>
         <div class="tt__subj"><small>수리논술</small><b>이창환 T</b><em>1:1 첨삭 · 반별 5명 정원</em></div>
@@ -1316,7 +1308,7 @@ document.addEventListener('click',e=>{
   }
   var PAYNOTE={'카드·간편결제 청구서 희망':'💳 담당자가 확인 후 카카오톡(또는 문자)으로 결제 청구서를 보내 드립니다. 청구서는 「(주)수리딩교육」 이름으로 도착하며, 받으신 화면에서 카드·간편결제로 결제하실 수 있습니다.','계좌이체 안내 희망':'🏦 담당자가 연락드릴 때 입금 계좌를 안내해 드립니다.'};
   function open(campus){
-    classMode(false);payMode(false);document.getElementById('bk-paynote').hidden=true;document.getElementById('bk-paynow').hidden=true;clearInterval(payTimer);payKey='';payCfg=null;
+    if(window.bkEnrReset)window.bkEnrReset();classMode(false);payMode(false);document.getElementById('bk-paynote').hidden=true;document.getElementById('bk-paynow').hidden=true;clearInterval(payTimer);payKey='';payCfg=null;
     f.hidden=false;done.hidden=true;err.textContent='';if(typeof T0==='string'){document.getElementById('bk-title').textContent=T0;document.querySelector('#bk-wrap .hd span').textContent=S0;f.querySelector('button[type=submit]').textContent='상담 예약 신청하기';}
     if(campus){var r=f.querySelector('input[name=campus][value="'+campus+'"]');if(r)r.checked=true;}
     w.classList.add('on');setTimeout(function(){f.elements.name.focus();},50);
@@ -2069,6 +2061,297 @@ document.addEventListener('click',e=>{
       close();}
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
+</script>
+<!-- 송도 시간표: 선생님별 커리큘럼, 수강신청 창 과목별 시간 -->
+<style>
+.tt__subj.has-cur{cursor:pointer}
+.tt__more{align-self:flex-start;margin-top:8px;min-height:40px;padding:0 16px;border:1px solid #111214;border-radius:0;background:#fff;color:#111214;font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer}
+.tt__more:hover,.tt__more[aria-expanded=true]{background:#8C1D2C;border-color:#8C1D2C;color:#fff}
+.tt__more:focus-visible{outline:2px solid #8C1D2C;outline-offset:2px}
+.tt__panel{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px 48px;background:#F4F4F2;padding:40px;border-bottom:1px solid #E4E4E1}
+.tt__panel[hidden]{display:none}
+.tt__who img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:top;background:#fff}
+.tt__who small{display:block;margin-top:18px;font-size:13px;color:#6A6D72}
+.tt__who b{display:block;font-family:'Noto Serif KR',serif;font-size:24px;font-weight:600;line-height:1.4;color:#111214}
+.tt__panel .tt__q{margin:8px 0 0;font-family:'Noto Serif KR',serif;font-size:15.5px;line-height:1.6;color:#8C1D2C}
+.tt__panel h3{margin:0 0 28px;font-family:'Noto Serif KR',serif;font-size:24px;font-weight:600;line-height:1.45;letter-spacing:-.02em;color:#111214}
+.tt__cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:28px 32px}
+.tt__cols section{border-top:1px solid #111214;padding:16px 0 0}
+.tt__cols h4{margin:0 0 8px;font-size:16px;font-weight:700;line-height:1.5;color:#111214}
+.tt__panel .tt__cols p{margin:0 0 6px;font-size:15px;font-weight:600;line-height:1.6;color:#8C1D2C}
+.tt__cols ul{margin:0;padding:0;list-style:none}
+.tt__cols li{margin:0 0 7px;font-size:15px;line-height:1.55;color:#45484D}
+@media(min-width:961px){.tt__cols section:last-child:nth-child(3n+1){grid-column:1/-1}}
+.tt__file{margin-top:32px;min-height:48px;padding:0 24px;border:1px solid #111214;border-radius:0;background:#fff;color:#111214;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.tt__file:hover{background:#111214;color:#fff}
+.tt__pics{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:16px;padding-bottom:10px}
+.tt__pics[hidden]{display:none}
+.tt__pics button{flex:0 0 min(260px,82%);padding:0;border:1px solid #E4E4E1;border-radius:0;background:#fff;cursor:zoom-in;scroll-snap-align:start}
+.tt__pics img{display:block;width:100%;height:auto;min-height:120px}
+.tt__big{position:fixed;inset:0;z-index:99999;display:flex;background:rgba(17,18,20,.88);overflow:auto;padding:16px;cursor:zoom-out}
+.tt__big img{margin:auto;width:min(760px,100%);height:auto}
+.tt__big button{position:fixed;top:12px;right:12px;min-height:44px;padding:0 20px;border:1px solid #111214;border-radius:0;background:#fff;color:#111214;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+@media(max-width:960px){.tt__panel{grid-template-columns:minmax(0,1fr);padding:28px 20px}.tt__who{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 18px;align-content:start}.tt__who img{grid-row:1/4}.tt__who small{margin:0;align-self:end}.tt__panel h3{font-size:20px;margin-bottom:22px}}
+#bk .enr-l{display:grid;gap:7px;margin-top:8px}
+#bk .enr-l:empty{display:none}
+#bk .enr-r{display:flex;gap:10px;align-items:center;margin:0;padding:11px 13px;background:#f3f5fa;border:1px solid #0f1d3a;border-radius:10px;color:#0f1d3a;font-weight:400}
+#bk label.enr-r{cursor:pointer}
+#bk .enr-r span{display:block;font-size:14px}
+#bk .enr-r b,#bk .enr-r strong,#bk .enr-r small{display:block}
+#bk .enr-r b{font-size:13.5px;font-weight:600}
+#bk .enr-r strong{font-size:16px;font-weight:800;line-height:1.5}
+#bk .enr-r small{font-size:13px;color:#4b5563}
+#bk .enr-p{margin:4px 0 0;font-size:13px;font-weight:700;color:#0f1d3a}
+</style>
+<script>
+(function(){
+var CUR={
+ "jung": "수능 영어, 상위권과 중위권을 나누어 맞춤으로 설계합니다\n■ 1~2월 개념 완성\n평가원 최신 5회차 정복\n- 상위권: 평가원 레볼루션으로 유형별 접근법 습득\n- 중위권: SECRET CODE로 어휘·구문·논리 기본 완성\n■ 3~4월 개념 심화\nEBS 중요도별 5개 지문 정리\n- 상위권: EBS MEAN LOGIC, 내신 연계 가능\n- 중위권: 평가원 레볼루션 (6월까지)\n■ 5~6월 실전 체화\n평가원 기출 정복\n- 상위권: 평가원 씨뮬레이션, 시간 제한 훈련\n- 중위권: 평가원 레볼루션으로 유형별 접근법 습득\n■ 7~8월 실력 완성\n오답률 70~80% 문제 정복\n- 상위권: END GAME + END GAME 영어 N제\n- 중위권: 평가원 씨뮬레이션, 시간 제한 훈련\n■ 9~10월 실전 연습\nOMEGA 모의고사\n- 취약 유형 보완 개인 과제\n- 상위권: 수능완성 중요도별 5개 지문\n■ 11월 파이널 총정리\n최신 3회차 평가원 총정리\n- 상위권: TREND INSIGHT\n- 중위권: 최신 3회차 반영 모의고사\n■ 관리 방법\n- 1인당 40~80분 개별 코칭과 오답 분석\n- 단어 재시험, 학습 중간 점검, 질의응답\n- 매일 카카오톡으로 숙제 인증",
+ "kwon": "수능 수학, 실전 개념에서 실전 모의고사까지 이어 갑니다\n■ 시즌 1 (12월 말~3월) DRIVE\n실전 개념 잡기\n- 수능 실전 개념과 기출 분석\n■ 시즌 2 (3~6월) GEAR N\n사고 확장\n- 고난도 테마와 N제\n■ 시즌 3 (7월~수능) 강대모의고사K\n실전 완성\n- 실전 모의고사\n■ 관리 방법\n- 매주 테스트, 결과는 학부모님께 문자로 안내",
+ "ryu": "예비고3 국어, 독서·문학·문법을 한 선생님이 함께 지도합니다\n■ 시즌 1 (1~3월) 전집중호흡\n기출 개념과 방향성 잡기\n- 독서: 평가원 글의 원리와 선지의 근거 찾기\n- 문학: 평가원 기준으로 작품 읽기\n- 선택: 체계로 이해하는 문법\n■ 시즌 2 (4~8월) 빈틈의 실\n기출 심화와 EBS 정리\n- 독서: 어려워하는 요소 총정리\n- 문학: 일관된 기준으로 기출 연결하기\n- 선택: 체계로 이해하는 문법\n■ 시즌 3 (9~11월) 내비치는 세계\n실전 모의고사로 최종 정리\n- EBS 연계 강K 모의고사\n■ 관리 방법\n- 매주 테스트, 결과는 학부모님께 문자로 안내",
+ "lee": "2028 수능 통합사회, 개념부터 정확하게 잡아 실전까지 이어 갑니다\n■ 1단계 (1~2월) YES-BE 통합사회 개념반\n개념 완성, 9회 수업\n- 개념 강의와 O/X 핵심 체크\n- 자료 분석과 자주 나오는 유형 정리\n■ 2단계 (3~6월) 심화 및 EBS 연계 특강반\n심화 정리\n- EBS 연계 심화 정리\n- 6월 평가원 모의고사 대비\n■ 3단계 (7~8월) 심화 및 문제풀이반\n문제 적응\n- 문제 유형 익히기\n- 고난도 기출에 필요한 심층 개념 정리\n■ 4단계 (9월~수능) YES-BE FINAL 파이널반\n실전 완성\n- O/X 문제와 단원별 마무리\n- 실전 문제 풀이\n■ 관리 방법\n- 매주 복습 테스트와 결과 안내\n- 내신 기간 단원별 예상 문제 제공",
+ "shin": "2028 수능 수학, 논리를 세우고 넓혀 실전으로 연결합니다\n■ 시즌 1 (1~5월) 논리의 확립\n실전 개념과 기출 분석, 18주\n- 미적분Ⅰ 7주: 함수, 극한, 적분의 해석\n- 대수 5주: 지수·로그함수, 삼각함수, 수열\n- 확률과 통계 6주: 경우의 수, 확률, 통계\n- 교재: 『수능 수학의 일반화』\n■ 시즌 2 (6~7월) 논리의 확장\n고난도 문항으로 체화, 7주\n- N제\n- 신연우 모의고사 시즌 1\n■ 시즌 3 (8~10월) 논리의 실전화\n실전 판단력 완성, 13주\n- 문항별 접근 전략과 시간 운용\n- 신연우 모의고사 시즌 2·3\n■ 관리 방법\n- 무료 진단테스트 후 선생님과 1:1 상담\n- 매주 복습 영상, 시험 리포트, 개인 리포트\n- 모든 문제 해설 영상, 선생님이 직접 질문 답변\n- 학부모 페이지에서 수업과 시험 결과 확인",
+ "choi": "통합과학 1·2, 개념을 이해하고 문제로 확인하고 오답까지 다시 익히는 12주\n■ 1~3주 물질과 화학 반응\n- 1주: 과학의 기초와 원소의 주기성\n- 2주: 화학 결합과 물질의 성질, 산화와 환원\n- 3주: 중화 반응, 에너지 출입, 효소, 물질의 전기적 성질\n■ 4~7주 우주와 지구\n- 4주: 우주 초기와 별에서 원소의 생성\n- 5주: 지각 구성 물질과 지구시스템의 상호작용\n- 6주: 지권의 변화와 지질 시대의 환경과 생물\n- 7주: 지구 환경 변화와 인간 생활\n■ 8~10주 생명과 환경\n- 8주: 단백질과 핵산, 세포의 구조와 기능\n- 9주: 유전 정보의 흐름과 자연선택에 의한 진화\n- 10주: 생물과 환경, 생물다양성과 생태계 평형\n■ 11~12주 운동과 에너지\n- 11주: 중력을 받는 물체의 운동, 충돌과 안전\n- 12주: 태양 에너지, 발전과 효율, 과학 기술의 활용과 쟁점\n■ 교재 7종\n- 개념서, 유형서, 복습서\n- OX·빈칸, 다지선다, 서브노트\n- 주간지\n■ 관리 방법\n- 주간지 하루 20문항씩 주 4일, 12주 총 960문항\n- 매주 과제 제출 확인\n- 자주 틀리는 유형에 맞춘 보충 문제",
+ "inmun": "인문논술, 구조화로 답을 찾아내는 힘을 기릅니다\n■ 수업에서 다루는 내용\n- 자신의 등급보다 상향으로 갈 확률이 높은 전형\n- 구조화를 통해 답을 찾아내는 논술\n- 학교 간 시기별로 반복되는 논제\n- 합리적 논증력, 분석력과 논리\n■ 관리 방법\n- 소수정예 1:1 첨삭"
+};
+var WHO={
+ "jung": [
+  "영어",
+  "함정민",
+  "듣다 보니 1등급, 최소 투자 최대 효과",
+  "/img/teachers/%EC%A0%95%EB%AF%BC.jpg?v=1129a"
+ ],
+ "kwon": [
+  "수학",
+  "권현석",
+  "킬러도 개념으로 뚫는다",
+  "/img/teachers/%EA%B6%8C%ED%98%84%EC%84%9D.jpg?v=1129a"
+ ],
+ "ryu": [
+  "국어",
+  "류성훈",
+  "4등급을 1등급으로, 1등급을 만점으로",
+  "/img/teachers/%EB%A5%98%EC%84%B1%ED%9B%88.jpg?v=1129a"
+ ],
+ "lee": [
+  "통합사회",
+  "이예섭",
+  "강남대성학원 연속 강의평가 1위",
+  "/img/teachers/%EC%9D%B4%EC%98%88%EC%84%AD.jpg?v=1129a"
+ ],
+ "shin": [
+  "수학",
+  "신연우",
+  "만점을 당연하게, 하방은 92점",
+  "/img/teachers/%EC%8B%A0%EC%97%B0%EC%9A%B0.jpg?v=1129a"
+ ],
+ "choi": [
+  "통합과학",
+  "최한근",
+  "통합과학, 시작부터 전략적으로",
+  "/img/teachers/%EC%B5%9C%ED%95%9C%EA%B7%BC.jpg?v=1129a"
+ ],
+ "inmun": [
+  "인문논술",
+  "변기윤",
+  "인문 논술로 대학가기 Perfect 전략",
+  "/img/teachers/%EB%B3%80%EA%B8%B0%EC%9C%A4.jpg?v=1129a"
+ ],
+ "nonsul": [
+  "수리논술",
+  "이창환",
+  "서울대 수학과 · 1:1 첨삭 소수정예",
+  "/img/teachers/%EC%9D%B4%EC%B0%BD%ED%99%98.jpg?v=1129a"
+ ]
+};
+var PICS={
+ "jung": [
+  [
+   "/img/cur/jung-1.jpg",
+   "영어 함정민 선생님 수업 소개와 약력"
+  ],
+  [
+   "/img/cur/jung-2.jpg",
+   "영어 함정민 선생님 연간 전체 커리큘럼"
+  ],
+  [
+   "/img/cur/jung-3.jpg",
+   "영어 함정민 선생님 수강생 성적 변화"
+  ],
+  [
+   "/img/cur/jung-4.jpg",
+   "영어 함정민 선생님 관리 프로그램"
+  ],
+  [
+   "/img/cur/jung-5.jpg",
+   "영어 함정민 선생님 교육철학"
+  ]
+ ],
+ "choi": [
+  [
+   "/img/cur/choi-1.jpg",
+   "통합과학 최한근 선생님 설명회 자료집 표지"
+  ],
+  [
+   "/img/cur/choi-2.jpg",
+   "통합과학 최한근 선생님 12주 수업 진도와 교재"
+  ],
+  [
+   "/img/cur/choi-3.jpg",
+   "통합과학 최한근 선생님 교재 미리보기 1"
+  ],
+  [
+   "/img/cur/choi-4.jpg",
+   "통합과학 최한근 선생님 교재 미리보기 2"
+  ],
+  [
+   "/img/cur/choi-5.jpg",
+   "통합과학 최한근 선생님 과제 관리와 홈페이지"
+  ],
+  [
+   "/img/cur/choi-6.jpg",
+   "통합과학 최한근 선생님 교재 7종"
+  ]
+ ],
+ "shin": [
+  [
+   "/img/cur/shin-1.jpg",
+   "수학 신연우 선생님 강사 소개와 개강 안내"
+  ],
+  [
+   "/img/cur/shin-2.jpg",
+   "수학 신연우 선생님 정규반 커리큘럼"
+  ],
+  [
+   "/img/cur/shin-3.jpg",
+   "수학 신연우 선생님 시즌 1 주차별 커리큘럼"
+  ],
+  [
+   "/img/cur/shin-4.jpg",
+   "수학 신연우 선생님 1:1 관리 시스템"
+  ],
+  [
+   "/img/cur/shin-5.jpg",
+   "수학 신연우 선생님 개설 강좌 안내"
+  ]
+ ]
+};
+PICS={}; // ★ 이미지 16장(/img/cur/)이 아직 안 올라와 「선생님 자료 보기」 단추를 잠시 숨김. 이미지를 올린 뒤 이 줄만 지우면 됩니다.
+(function(){
+  var T=document.getElementById('timetable');if(!T)return;
+  T.querySelectorAll('.tt__more,.tt__panel').forEach(function(e){e.remove()});
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+  T.querySelectorAll('.tt__row').forEach(function(r,i){
+    var a=r.querySelector('[data-enroll]'),s=r.querySelector('.tt__subj');if(!a||!s)return;
+    var em=s.querySelector('em'),k=a.getAttribute('data-enroll');
+    if(k==='shin'&&em&&em.textContent.indexOf('확률')>-1)k='shin2';
+    s.classList.remove('has-cur');s.onclick=null;
+    if(!CUR[k])return;
+    var p=el('div','tt__panel'),d=el('div'),w=el('div','tt__who'),g=el('div','tt__cols'),sec=null,ul=null,o=WHO[k];
+    if(o){var ph=el('img');ph.loading='lazy';ph.src=o[3];ph.alt=o[1]+' 선생님';w.appendChild(ph);w.appendChild(el('small','',o[0]));w.appendChild(el('b','',o[1]));w.appendChild(el('p','tt__q',o[2]));p.appendChild(w)}
+    p.appendChild(d);
+    p.id='tt-cur-'+i;p.hidden=true;
+    CUR[k].split('\n').forEach(function(l){
+      l=l.trim();if(!l)return;
+      if(l.charAt(0)==='■'){sec=el('section');ul=null;sec.appendChild(el('h4','',l.slice(1).trim()));g.appendChild(sec)}
+      else if(!sec)d.appendChild(el('h3','',l));
+      else if(/^[-–]/.test(l)){if(!ul){ul=el('ul');sec.appendChild(ul)}ul.appendChild(el('li','',l.slice(1).trim()))}
+      else{ul=null;sec.appendChild(el('p','',l))}
+    });
+    if(g.firstChild)d.appendChild(g);
+    var pics=PICS[k]||[];
+    if(pics.length){
+      var fb=el('button','tt__file','선생님 자료 보기 ('+pics.length+'장)'),box=el('div','tt__pics');
+      fb.type='button';fb.setAttribute('aria-expanded','false');box.hidden=true;d.appendChild(fb);
+      fb.onclick=function(){box.hidden=!box.hidden;fb.setAttribute('aria-expanded',String(!box.hidden));fb.textContent=box.hidden?'선생님 자료 보기 ('+pics.length+'장)':'선생님 자료 닫기'};
+      pics.forEach(function(x){
+        var z=el('button'),m=el('img');z.type='button';m.loading='lazy';m.src=x[0];m.alt=x[1];z.appendChild(m);box.appendChild(z);
+        z.onclick=function(){
+          var o=el('div','tt__big'),n=el('img'),c=el('button','','닫기');c.type='button';n.src=x[0];n.alt=x[1];o.appendChild(n);o.appendChild(c);
+          function off(){o.remove();document.removeEventListener('keydown',esc);z.focus()}
+          function esc(e){if(e.key==='Escape')off()}
+          o.onclick=off;document.addEventListener('keydown',esc);document.body.appendChild(o);c.focus()
+        }
+      });
+      d.appendChild(box)
+    }
+    var b=el('button','tt__more','커리큘럼 보기');b.type='button';
+    b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',p.id);
+    s.appendChild(b);s.classList.add('has-cur');r.after(p);
+    s.onclick=function(){p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden));b.textContent=p.hidden?'커리큘럼 보기':'커리큘럼 닫기'};
+  });
+})();
+})();
+(function(){
+  var T=document.getElementById('timetable'),F=document.getElementById('bk-form');
+  if(!T||!F||!window.openClassBook)return;
+  var MAP={'통합사회':'사회탐구','통합과학':'과학탐구','수리논술':'논술','인문논술':'논술'};
+  var base=window.openClassBook,on=false,L=[],subs=[],pick=[];
+  var org=F.querySelector('input[name=sub]').closest('.chk'),err=document.getElementById('bk-err');
+  var none=F.querySelector('input[name=pay][value=""]');
+  function noneShow(v){if(none)none.closest('label').style.display=v?'':'none'}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+  function tx(e){return e?(e.innerText||e.textContent).replace(/\s+/g,' ').trim():''}
+  function week(c){return /^[월화수목금토일]$/.test(c.d)}
+  function when(c){return week(c)?'매주 '+c.d+'요일 '+c.t:c.t+(c.m?' · '+c.m:'')}
+  function first(c){return /^\d/.test(c.f)?'첫 수업 '+c.f:c.f}
+  function read(){return [].map.call(T.querySelectorAll('.tt__row [data-enroll]'),function(a,i){
+    var r=a.closest('.tt__row'),q=function(s){return tx(r.querySelector(s))};
+    return{i:i,k:a.getAttribute('data-enroll'),s:q('.tt__subj small'),n:q('.tt__subj b').replace(/\s*T$/,''),m:q('.tt__subj em'),d:q('.tt__day'),t:q('.tt__time').replace(/\s*[–-]\s*/,' - '),f:q('.tt__start')}})}
+  var box=el('div','enr'),chips=el('div','chk'),rows=el('div','enr-l');
+  rows.setAttribute('aria-live','polite');box.appendChild(chips);box.appendChild(rows);box.hidden=true;org.after(box);
+  function of(s){return L.filter(function(c){return c.s===s})}
+  function draw(){
+    rows.textContent='';
+    subs.forEach(function(s){
+      var g=of(s);
+      if(g.length>1)rows.appendChild(el('p','enr-p',s+' 선생님 선택 (체크된 수업으로 신청됩니다)'));
+      g.forEach(function(c){
+        var o=el(g.length>1?'label':'div','enr-r'),b=el('span');
+        if(g.length>1){var x=el('input');x.type='checkbox';x.checked=pick.indexOf(c.i)>-1;
+          x.onchange=function(){pick=pick.filter(function(i){return i!==c.i});if(x.checked)pick.push(c.i);sync()};o.appendChild(x)}
+        b.appendChild(el('b','',c.s+' '+c.n+' 선생님'));b.appendChild(el('strong','',when(c)));b.appendChild(el('small','',first(c)));
+        o.appendChild(b);rows.appendChild(o)
+      })
+    });
+    sync()
+  }
+  function sync(){
+    var P=L.filter(function(c){return pick.indexOf(c.i)>-1}),pay=P.filter(function(c){return !/논술/.test(c.s)}),old=(F.querySelector('input[name=pay]:checked')||{}).value||'';
+    var v=subs.map(function(s){return MAP[s]||s});
+    [].forEach.call(F.querySelectorAll('input[name=sub]'),function(x){x.checked=v.indexOf(x.value)>-1});
+    F.memo.value=P.map(function(c){return '[수강 신청] '+c.n+'T '+c.s+' — '+(week(c)?'매주 '+c.d+' '+c.t:when(c))+' · '+first(c)+' (송도)'}).join(' / ');
+    if(window.bkPayMode)window.bkPayMode(pay.length>0);
+    [].forEach.call(F.querySelectorAll('input[name=pay]'),function(x){x.checked=!!old&&x.value===old});
+    if(window.bkPayCourse)window.bkPayCourse(P.length===1&&pay.length===1?P[0].k:'');
+    document.getElementById('bk-title').textContent='수강 신청'+(P.length===1?' — '+P[0].n+'T '+P[0].s:'');
+    var h=document.querySelector('#bk-wrap .hd span');h.textContent=P.length===1?when(P[0])+' · '+first(P[0]):P.length?P.length+'개 수업을 골랐습니다.':'과목을 누르면 요일과 시간이 나옵니다.';
+    err.textContent=''
+  }
+  window.bkEnrReset=function(){on=false;box.hidden=true;org.hidden=false;org.style.display='';noneShow(true)}; // 일반 상담 예약 창을 열 때 수강신청 상태 지우기
+  window.openClassBook=function(sub,memo){
+    base(sub,memo);window.bkEnrReset();
+    var m=/^\[수강 신청\]\s*(\S+?)T\s/.exec(memo||'');if(!m)return;
+    L=read();var me=L.filter(function(c){return c.n===m[1]});if(!me.length)return;
+    on=true;noneShow(false);box.hidden=false;org.style.display='none';subs=[me[0].s];pick=[me[0].i];
+    chips.textContent='';
+    L.map(function(c){return c.s}).filter(function(s,i,a){return a.indexOf(s)===i}).forEach(function(s){
+      var l=el('label'),x=el('input');x.type='checkbox';x.checked=subs.indexOf(s)>-1;
+      x.onchange=function(){var g=of(s);subs=subs.filter(function(y){return y!==s});pick=pick.filter(function(i){return !g.some(function(c){return c.i===i})});
+        if(x.checked){subs.push(s);if(g.length===1)pick.push(g[0].i)}draw()};
+      l.appendChild(x);l.appendChild(document.createTextNode(' '+s));chips.appendChild(l)
+    });
+    setTimeout(function(){draw();F.querySelector('button[type=submit]').textContent='수강 신청하기'},0)
+  };
+  document.addEventListener('submit',function(e){
+    if(e.target!==F||!on)return;
+    var bad='',box2=document.getElementById('bk-paybox');
+    if(!subs.length)bad='신청할 과목을 골라 주세요.';
+    subs.forEach(function(s){if(!bad&&!of(s).some(function(c){return pick.indexOf(c.i)>-1}))bad=s+' 선생님을 골라 주세요.'});
+    if(!bad&&!box2.hidden&&!F.querySelector('input[name=pay]:checked'))bad='수강료 결제 방법을 골라 주세요.';
+    if(bad){e.preventDefault();e.stopPropagation();err.textContent=bad;err.scrollIntoView({block:'center'})}
+  },true);
 })();
 </script>
 </body>
