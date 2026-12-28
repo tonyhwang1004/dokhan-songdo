@@ -135,7 +135,7 @@ dialog .row{justify-content:flex-end;margin-top:14px}
     var seen={},to=[],bad=[],dup=0;
     $('list').value.split(/\n/).forEach(function(line){
       var raw=line.trim();if(!raw)return;
-      var all=raw.match(/(?<!\d)(?:\+?82[-\s.]?)?0?1[016789][-\s.]?\d{3,4}[-\s.]?\d{4}(?!\d)/g)||[],m=all,t=all.length===1?num(all[0]):'';
+      var all=[],re=/(?:\+?82[-\s.]?)?0?1[016789][-\s.]?\d{3,4}[-\s.]?\d{4}(?!\d)/g,x;while((x=re.exec(raw))){if(x.index>0&&/\d/.test(raw.charAt(x.index-1))){all=[];break}all.push(x[0])}var m=all,t=all.length===1?num(all[0]):'';
       if(!t){bad.push(raw.slice(0,30)+(all.length>1?' (번호가 두 개)':''));return}   // 번호가 없거나, 길이가 틀리거나, 한 줄에 두 개면 보내지 않는다
       if(seen[t]){dup++;return}seen[t]=1;
       var n=raw.replace(m[0],' ').replace(/[,;:\t|()\[\]]/g,' ').replace(/\s+/g,' ').trim().slice(0,20);
@@ -184,7 +184,7 @@ dialog .row{justify-content:flex-end;margin-top:14px}
 
   /* 열기 */
   $('login').addEventListener('submit',function(ev){
-    ev.preventDefault();var k=$('key').value.trim();if(!k)return;KEY=k;
+    ev.preventDefault();var k=$('key').value.trim();if(/^[\d\s-]+$/.test(k))k=k.replace(/\D/g,'');if(!k)return;KEY=k;
     $('go').disabled=true;say($('lmsg'),'여는 중입니다…');
     refresh().then(function(d){
       if(!d.ok){KEY='';if(d.error==='key'){try{if(localStorage.getItem('smsk')===k)localStorage.removeItem('smsk')}catch(e){}$('key').value=''}say($('lmsg'),why(d),'err');return}
