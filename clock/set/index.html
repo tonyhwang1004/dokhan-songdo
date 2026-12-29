@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>시계 시간표 확정</title>
+<style>
+body{margin:0;background:#f4f5f7;color:#111;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:17px;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h1 b{color:#C8102E}p{margin:6px 0}.sub{color:#666;font-size:15px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+select,input,button{font:inherit;border:1px solid #c9ccd1;border-radius:10px;padding:10px;background:#fff;color:#111;box-sizing:border-box;min-height:46px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.5}
+.row{display:flex;gap:6px;align-items:center;margin-top:8px}.row .t,.row .e{flex:1 1 0;min-width:0;text-align:center;font-variant-numeric:tabular-nums}.row .sj{flex:1 1 0;min-width:0}.row .n{flex:none;width:44px;text-align:right;color:#666;font-size:15px}.row .x{flex:none;width:46px;color:#C8102E;padding:0}
+#st{font-weight:700;padding:10px 12px;border-radius:10px}#st.ok{background:#e7f6ec;color:#0a6b2d}#st.no{background:#fff4d6;color:#7a5200}
+#warn{background:#fdecec;color:#8f1220;padding:10px 12px;border-radius:10px;margin-top:10px;font-size:15px}
+.big{width:100%;background:#C8102E;color:#fff;border:0;font-size:19px;min-height:56px;margin-top:14px}.line{width:100%;margin-top:8px}
+#msg{min-height:1.5em;margin-top:10px;font-weight:700}a{color:#0b57d0}
+</style></head><body><main>
+<h1><b>독수리</b>학원 시계 시간표</h1>
+<p class="sub">시험 전에 여기서 시간표를 확인하고 「이대로 확정」을 누르면, 교실 시계가 그 시간표대로 나옵니다.</p>
+<div class="card">
+<label>날짜 <select id="day" aria-label="날짜"></select></label>
+<button id="re" type="button">최신 신청 다시 보기</button>
+<p id="st" role="status" style="margin-top:12px">불러오는 중…</p>
+<div id="warn" hidden></div>
+</div>
+<div class="card">
+<div class="row sub"><span style="flex:1">시작</span><span style="flex:1">끝</span><span style="flex:1">과목</span><span class="n">신청</span><span style="width:46px"></span></div>
+<div id="rows"></div>
+<button id="add" type="button" class="line">+ 시험 줄 추가</button>
+</div>
+<div class="card">
+<label for="pin">시계 번호</label>
+<input id="pin" type="password" inputmode="numeric" autocomplete="off" style="width:100%" placeholder="구글 시트 「설정」 탭의 「시계 번호」">
+<button id="fix" type="button" class="big">이대로 확정</button>
+<button id="off" type="button" class="line">확정 풀기 (신청 명단대로 자동)</button>
+<p id="msg" role="alert"></p>
+<p class="sub">확정하지 않아도 시계는 신청 명단대로 자동으로 나옵니다. 확정하면 그 뒤에 신청이 바뀌어도 시계는 그대로입니다. 시계에는 1분 안에 반영됩니다.</p>
+<p><a href="../" target="_blank" rel="noopener">시계 화면 열기</a></p>
+</div>
+</main>
+<script>
+var API='https://script.google.com/macros/s/AKfycbyWW0M5H7P_BFJ0sJvXOE2fm4nVrrD4iQ09dlPxLo4-KyzhXEvTcCOkQRl0t47xojwE/exec';
+var $=function(i){return document.getElementById(i)},cur=null;
+try{$('pin').value=localStorage.getItem('clockPin')||''}catch(e){}
+// 1850 · 18:50 · 9:00 → 18:50 · 18:50 · 09:00 (못 읽으면 빈칸)
+function hm(v){var m=/^(\d{1,2}):?(\d{2})$/.exec(String(v).trim());return m&&m[1]<24&&m[2]<60?('0'+m[1]).slice(-2)+':'+m[2]:''}
+console.assert(hm('1850')=='18:50'&&hm('9:00')=='09:00'&&hm('25:00')==''&&hm('abc')=='','hm');
+function txt(l){return l.map(function(x){return x.t+'~'+x.e+' '+x.s}).join(', ')||'시험 없음'}
+function row(x){var d=document.createElement('div');d.className='row';
+function inp(type,cls,val,label){var i=document.createElement('input');i.type=type;i.className=cls;i.value=val||'';i.setAttribute('aria-label',label);d.appendChild(i);return i}
+[inp('text','t',x.t,'시작 시각'),inp('text','e',x.e,'끝 시각')].forEach(function(i){i.inputMode='numeric';i.placeholder='18:50';i.maxLength=5;i.onblur=function(){i.value=hm(i.value)}});inp('text','sj',x.s,'과목').maxLength=12;
+var n=document.createElement('span');n.className='n';n.textContent=x.n?x.n+'명':'';n.dataset.n=x.n||0;d.appendChild(n);
+var b=document.createElement('button');b.type='button';b.className='x';b.textContent='삭제';b.setAttribute('aria-label','이 줄 삭제');b.onclick=function(){d.remove()};d.appendChild(b);
+$('rows').appendChild(d)}
+function draw(j,list){cur=j;$('rows').textContent='';(list||j.slots).forEach(row);
+var s=$('day');s.textContent='';j.days.forEach(function(d){var o=document.createElement('option');o.value=d;o.textContent=d+(d==j.today?' (오늘)':'');s.appendChild(o)});
+if(j.days.indexOf(j.d)<0){var o=document.createElement('option');o.value=j.d;o.textContent=j.d;s.appendChild(o)}s.value=j.d;
+$('st').className=j.fixed?'ok':'no';$('st').textContent=j.fixed?'✅ 확정됨 — 시계가 아래 시간표로 고정되어 있습니다.':'아직 확정 전 — 지금은 신청 명단대로 자동으로 나옵니다.';
+var diff=j.fixed&&txt(j.live)!=txt(j.slots);$('warn').hidden=!diff;$('warn').textContent='';
+if(diff){$('warn').textContent='확정한 뒤 신청 명단이 달라졌습니다. 지금 신청 명단: '+txt(j.live)+' ';var b=document.createElement('button');b.type='button';b.textContent='신청 명단으로 바꿔 보기';b.onclick=function(){draw(j,j.live);say('아래를 확인하고 「이대로 확정」을 눌러야 시계에 반영됩니다.')};$('warn').appendChild(b)}}
+function say(m,ok){$('msg').textContent=m;$('msg').style.color=ok?'#0a6b2d':'#8f1220'}
+function busy(b){['fix','off','re','add','day'].forEach(function(i){$(i).disabled=b})}
+function load(d){busy(true);say('');return fetch(API+'?a=clock&f=1'+(d?'&d='+encodeURIComponent(d):'')).then(function(r){return r.json()}).then(function(j){draw(j)}).catch(function(){say('불러오지 못했습니다. 인터넷을 확인하고 「최신 신청 다시 보기」를 눌러 주세요.')}).then(function(){busy(false)})}
+function send(body,done){var pin=$('pin').value.trim();if(!pin){say('시계 번호를 넣어 주세요.');$('pin').focus();return}
+body.a='clockfix';body.key=pin;body.d=cur.d;busy(true);say('보내는 중…',true);
+fetch(API,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){
+if(j.ok){try{localStorage.setItem('clockPin',pin)}catch(e){}draw(j);say(done,true)}
+else say(j.err=='key'?'시계 번호가 맞지 않습니다.':'시간을 다시 확인해 주세요. 시작·끝 시각과 과목이 모두 있어야 하고, 끝이 시작보다 늦어야 합니다.')
+}).catch(function(){say('보내지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.')}).then(function(){busy(false)})}
+$('day').onchange=function(){load(this.value)};
+$('re').onclick=function(){load(cur?cur.d:'')};
+$('add').onclick=function(){row({})};
+$('fix').onclick=function(){if(!cur)return;var list=[].map.call($('rows').children,function(d){return{t:hm(d.querySelector('.t').value),e:hm(d.querySelector('.e').value),s:d.querySelector('.sj').value.trim(),n:Number(d.querySelector('.n').dataset.n)}});
+if(list.some(function(x){return !x.t||!x.e||!x.s||x.e<=x.t})){say('시작·끝 시각(예 18:50)과 과목을 모두 넣어 주세요. 끝은 시작보다 늦어야 합니다.');return}
+if(!list.length&&!confirm(cur.d+' 은 시험 없음으로 확정할까요? (시계에 과목·시간이 안 나옵니다)'))return;
+send({list:list},cur.d+' 시간표를 확정했습니다.')};
+$('off').onclick=function(){if(cur)send({off:true},'확정을 풀었습니다. 신청 명단대로 자동으로 나옵니다.')};
+load(new URLSearchParams(location.search).get('d'));
+</script></body></html>

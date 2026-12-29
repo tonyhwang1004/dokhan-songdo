@@ -1,18 +1,28 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시계</title>
 <style>html,body{height:100%;margin:0;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
-#t{font-size:18vw;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}#d{font-size:3vw;color:#888;margin-top:3vh}#h{margin-bottom:3vh;font-size:4.2vw;font-weight:900;color:#fff;letter-spacing:.06em}#h b{color:#ff3347}#s{font-size:7vw;font-weight:700;color:#ffd54a;margin-bottom:3vh}#r{font-size:6vw;font-weight:600;margin-top:3vh}</style></head>
+#t{font-size:18vw;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}#d{font-size:3vw;color:#888;margin-top:3vh}#h{margin-bottom:3vh;font-size:4.2vw;font-weight:900;color:#fff;letter-spacing:.06em}#h b{color:#ff3347}#s{font-size:7vw;font-weight:700;color:#ffd54a;margin-bottom:3vh}#s small{font-size:.4em;color:#aaa;margin-right:.5em}#r{font-size:6vw;font-weight:600;margin-top:3vh}</style></head>
 <body><div id="h"></div><div id="s"></div><div id="t"></div><div id="r"></div><div id="d"></div>
 <script>
-var p=function(n){return String(n).padStart(2,'0')},W='일월화수목금토';
-function tick(){var n=new Date();
-t.textContent=p(n.getHours())+':'+p(n.getMinutes())+':'+p(n.getSeconds());
-d.textContent=(n.getMonth()+1)+'월 '+n.getDate()+'일 ('+W[n.getDay()]+')';
+var API='https://script.google.com/macros/s/AKfycbyWW0M5H7P_BFJ0sJvXOE2fm4nVrrD4iQ09dlPxLo4-KyzhXEvTcCOkQRl0t47xojwE/exec';
+var $=function(i){return document.getElementById(i)},p=function(n){return String(n).padStart(2,'0')},W='일월화수목금토';
+// 주소 뒤에 ?s=수학&t=13:00~14:40 을 붙이면 시간표 대신 그 글자를 그대로 보여 줌. ?now=19:00 은 그 시각의 화면 미리보기.
+var q=new URLSearchParams(location.search),man=q.get('s')||q.get('t'),day='',slots=[];
+if(q.get('h'))$('h').textContent=q.get('h');else $('h').innerHTML='<b>독수리</b>학원 진단평가';
+// 지금 하는 시험(없으면 다음 시험). 시간이 겹치면 나중에 시작한 것 — shortcut: 한 화면에 시험 하나만, 두 교실에서 다른 과목을 동시에 보게 되면 교실별 주소가 필요
+function pick(list,hm){var c=list.filter(function(x){return x.t<=hm&&hm<x.e}).pop();return c?{x:c,on:true}:{x:list.filter(function(x){return x.t>hm})[0]}}
+function tick(){var n=new Date(),hm=q.get('now')||p(n.getHours())+':'+p(n.getMinutes());
+$('t').textContent=q.get('now')?hm:hm+':'+p(n.getSeconds());
+$('d').textContent=(n.getMonth()+1)+'월 '+n.getDate()+'일 ('+W[n.getDay()]+')';
+if(man){$('s').textContent=q.get('s')||'';$('r').textContent=q.get('t')||''}
+else{var k=day==(n.getMonth()+1)+'/'+n.getDate()?pick(slots,hm):{};   // 날짜가 넘어가면 어제 시간표는 안 씀
+$('s').textContent='';if(k.x){if(!k.on)$('s').appendChild(document.createElement('small')).textContent='다음 시험';$('s').appendChild(document.createTextNode(k.x.s))}
+$('r').textContent=k.x?k.x.t+' ~ '+k.x.e:''}
 setTimeout(tick,1000-n.getMilliseconds())}
+function load(){fetch(API+'?a=clock').then(function(r){return r.json()}).then(function(j){if(j.ok){day=j.d;slots=j.slots}}).catch(function(){})}   // 못 받으면 직전 시간표 그대로
+if(!man){load();setInterval(load,60000)}
 tick();
-// 과목·시험 시간: 주소 뒤에 ?s=수학&t=13:00~14:40 처럼 붙이면 바뀜
-var q=new URLSearchParams(location.search);
-if(q.get('h'))h.textContent=q.get('h');else h.innerHTML='<b>독수리</b>학원 진단평가';s.textContent=q.get('s')||'국어';r.textContent=q.get('t')||'18:50 ~ 20:10';
 // 화면 꺼짐 방지(지원하는 기기만)
 function wl(){navigator.wakeLock&&navigator.wakeLock.request('screen').catch(function(){})}
 wl();document.addEventListener('visibilitychange',wl);
+console.assert(pick([{t:'14:00',e:'15:20',s:'국'},{t:'18:50',e:'20:10',s:'국2'}],'19:00').x.s=='국2'&&!pick([{t:'14:00',e:'15:20',s:'국'}],'13:00').on&&!pick([{t:'14:00',e:'15:20',s:'국'}],'15:20').x,'pick');
 </script></body></html>
