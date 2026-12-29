@@ -104,12 +104,14 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
     var bills={};
     rows.forEach(function(r){
       var k=r.name+'|'+r.item, b=bills[k]||(bills[k]={name:r.name,item:r.item,bill:r.bill,paid:0,cx:0,last:'',n:0});
+      if(r.st==='결제'&&r.how==='손입력'){b.mp=(b.mp||0)+r.paid;b.mn=(b.mn||0)+1;if(r.at>(b.ml||''))b.ml=r.at;return}   // 손으로 넣은 줄: 결제선생 파일의 진짜 줄이 오면 쓰지 않는다(두 번 세지 않게)
       if(r.st==='결제'){b.paid+=r.paid;b.n++;if(r.at>b.last)b.last=r.at;if(r.bill>b.bill)b.bill=r.bill}
       else if(r.st==='취소'){b.cx+=r.paid}
     });
     var by={};
     Object.keys(bills).forEach(function(k){
       var b=bills[k];
+      if(!b.n&&!b.cx&&b.mp){b.paid=b.mp;b.n=b.mn;b.last=b.ml}
       var cs=String(b.item).replace(/대치독한수능학원/g,'').replace(/수강료/g,'').split('+').map(function(x){return x.trim()}).filter(Boolean);
       if(!cs.length)cs=['기타'];
       var want=cs.reduce(function(a,c){return a+fee(c)},0);
