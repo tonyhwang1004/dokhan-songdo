@@ -54,10 +54,10 @@ var s=$('day');s.textContent='';j.days.forEach(function(d){var o=document.create
 if(j.days.indexOf(j.d)<0){var o=document.createElement('option');o.value=j.d;o.textContent=j.d;s.appendChild(o)}s.value=j.d;
 $('st').className=j.fixed?'ok':'no';$('st').textContent=j.fixed?'✅ 확정됨 — 시계가 아래 시간표로 고정되어 있습니다.':'아직 확정 전 — 지금은 신청 명단대로 자동으로 나옵니다.';
 var diff=j.fixed&&txt(j.live)!=txt(j.slots);$('warn').hidden=!diff;$('warn').textContent='';
-if(diff){$('warn').textContent='확정한 뒤 신청 명단이 달라졌습니다. 지금 신청 명단: '+txt(j.live)+' ';var b=document.createElement('button');b.type='button';b.textContent='신청 명단으로 바꿔 보기';b.onclick=function(){draw(j,j.live);say('아래를 확인하고 「이대로 확정」을 눌러야 시계에 반영됩니다.')};$('warn').appendChild(b)}}
+if(diff){$('warn').textContent='확정한 뒤 신청 명단이 달라졌습니다. 지금 신청 명단: '+txt(j.live)+' ';var b=document.createElement('button');b.type='button';b.textContent='신청 명단으로 바꿔 보기';b.onclick=function(){draw(j,j.live);$('warn').hidden=true;$('st').className='no';$('st').textContent='아직 반영 안 됨 — 아래는 신청 명단입니다. 「이대로 확정」을 눌러야 시계가 바뀝니다.';say('아래를 확인하고 「이대로 확정」을 눌러야 시계에 반영됩니다.')};$('warn').appendChild(b)}}
 function say(m,ok){$('msg').textContent=m;$('msg').style.color=ok?'#0a6b2d':'#8f1220'}
 function busy(b){['fix','off','re','add','day'].forEach(function(i){$(i).disabled=b})}
-function load(d){busy(true);say('');return fetch(API+'?a=clock&f=1'+(d?'&d='+encodeURIComponent(d):'')).then(function(r){return r.json()}).then(function(j){draw(j)}).catch(function(){say('불러오지 못했습니다. 인터넷을 확인하고 「최신 신청 다시 보기」를 눌러 주세요.')}).then(function(){busy(false)})}
+function load(d){busy(true);say('');return fetch(API+'?a=clock&f=1'+(d?'&d='+encodeURIComponent(d):'')).then(function(r){return r.json()}).then(function(j){draw(j)}).catch(function(){if(cur)$('day').value=cur.d;say('불러오지 못했습니다. 인터넷을 확인하고 날짜를 다시 고르거나 「최신 신청 다시 보기」를 눌러 주세요.')}).then(function(){busy(false)})}
 function send(body,done){var pin=$('pin').value.trim();if(!pin){say('시계 번호를 넣어 주세요.');$('pin').focus();return}
 body.a='clockfix';body.key=pin;body.d=cur.d;busy(true);say('보내는 중…',true);
 fetch(API,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){
@@ -73,4 +73,6 @@ if(!list.length&&!confirm(cur.d+' 은 시험 없음으로 확정할까요? (시�
 send({list:list},cur.d+' 시간표를 확정했습니다.')};
 $('off').onclick=function(){if(cur)send({off:true},'확정을 풀었습니다. 신청 명단대로 자동으로 나옵니다.')};
 load(new URLSearchParams(location.search).get('d'));
+// 밤새 열어 둔 화면이면 오늘 날짜로 다시 불러옴(어제 날짜를 확정하지 않게)
+document.addEventListener('visibilitychange',function(){var n=new Date();if(!document.hidden&&cur&&cur.today!=(n.getMonth()+1)+'/'+n.getDate())load('')});
 </script></body></html>
