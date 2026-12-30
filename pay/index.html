@@ -103,6 +103,7 @@ td.ph{white-space:nowrap;font-variant-numeric:tabular-nums}td.ph a.tel{color:inh
   function build(rows){
     var bills={};
     rows.forEach(function(r){
+      if(r.st!=='결제'&&r.st!=='취소')return;   // 그 밖의 상태(예: 「취소(명단에서 뺌)」)는 화면에 줄을 만들지 않는다
       var k=r.name+'|'+r.item, b=bills[k]||(bills[k]={name:r.name,item:r.item,bill:r.bill,paid:0,cx:0,last:'',n:0});
       if(r.st==='결제'&&r.how==='손입력'){b.mp=(b.mp||0)+r.paid;b.mn=(b.mn||0)+1;if(r.at>(b.ml||''))b.ml=r.at;return}   // 손으로 넣은 줄: 결제선생 파일의 진짜 줄이 오면 쓰지 않는다(두 번 세지 않게)
       if(r.st==='결제'){b.paid+=r.paid;b.n++;if(r.at>b.last)b.last=r.at;if(r.bill>b.bill)b.bill=r.bill}
