@@ -11,11 +11,11 @@ var mt=/(\d{1,2}):(\d{2})\s*[~\-]\s*(\d{1,2}):(\d{2})/.exec(q.get('t')||'');if(m
 if(q.get('h'))$('h').textContent=q.get('h');else $('h').innerHTML='<b>독수리</b>학원 진단평가';
 // 지금 하는 시험(없으면 다음 시험). 시간이 겹치면 나중에 시작한 것 — shortcut: 한 화면에 시험 하나만, 두 교실에서 다른 과목을 동시에 보게 되면 교실별 주소가 필요
 function pick(list,hm){var c=list.filter(function(x){return x.t<=hm&&hm<x.e}).pop();return c?{x:c,on:true}:{x:list.filter(function(x){return x.t>hm})[0]}}
-// 알람: 시험 시작 = 올라가는 소리, 끝 = 내려가는 소리(두 번씩). 브라우저 규칙상 화면을 한 번 눌러야 소리가 남.
-var ac,last='';
-function ring(up){if(!ac)return;var f=up?[523,659,784,1047]:[1047,784,659,523],t0=ac.currentTime+.05;
-for(var k=0;k<2;k++)f.forEach(function(hz,i){var o=ac.createOscillator(),g=ac.createGain(),t=t0+k*2.5+i*.5;o.type='triangle';o.frequency.value=hz;
-g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.7,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+1)})}
+// 알람: 시험 시작 = 올라가는 소리(start.wav), 끝 = 내려가는 소리(end.wav). 전자칠판 브라우저에서도 나도록 일반 소리 파일로 재생. 화면을 한 번 눌러야 소리가 남.
+var last='',on=false,err='',ch={start:new Audio('start.wav'),end:new Audio('end.wav')};
+function play(a,ok){var pr;try{pr=a.play()}catch(e){err=e.name||'오류';return}
+if(pr&&pr.then)pr.then(function(){err='';ok&&ok()}).catch(function(e){if(e.name!='AbortError')err=e.name||'오류'});else ok&&ok()}   // 옛 브라우저는 play()가 약속을 안 돌려줌
+function ring(up){var a=ch[up?'start':'end'];try{a.currentTime=0}catch(e){}play(a)}
 function due(list,hm){return list.some(function(x){return x.t==hm})?'start':list.some(function(x){return x.e==hm})?'end':''}   // 끝과 다음 시작이 같은 분이면 시작 소리만
 // 영어 듣기: 영어 시험 시작 알람이 끝나면(6초 뒤) 자동 재생. 새로고침돼도 멈춘 자리부터 이어 가고, 끝까지 들은 시험은 다시 틀지 않음(이 기기에 진행 위치 저장).
 var LISTEN='https://doksuri-listen-355b72.web.app/rev3-b535f72910b6dc1a.mp3',au=new Audio(),lkey='',primed=false,eng=null,base=-1;   // base = 이번 재생을 시작한 자리(-1이면 아직 진짜 재생 전)
@@ -28,10 +28,15 @@ function mmss(x){x=Math.floor(x||0);return p(Math.floor(x/60))+':'+p(x%60)}
 function listen(n){if(!eng||q.get('now')){if(!au.paused&&primed)au.pause();lkey='';return}
 lkey='listen|'+day+'|'+eng.t;var v=lget();if(!primed||!au.paused||v=='done')return;
 var pos=Number(v)||0,a=eng.t.split(':'),since=n.getHours()*3600+n.getMinutes()*60+n.getSeconds()-a[0]*3600-a[1]*60;
-if(!pos&&since<6)return;base=pos;au.src=LISTEN+(pos?'#t='+pos:'');var pr=au.play();pr&&pr.catch&&pr.catch(function(){})}
-document.onclick=function(){if(primed&&!au.paused)return;   // 듣기 재생 중에는 눌러도 아무 일 없음
-var A=window.AudioContext||window.webkitAudioContext;if(A){ac=ac||new A();ac.resume().then(function(){if(!eng||lget()=='done')ring(true)})}   // 듣기를 바로 틀어야 할 때는 시험 소리 생략
-if(!primed){au.muted=true;au.src=LISTEN;var ok=function(){au.pause();au.muted=false;primed=true},pr=au.play();if(pr&&pr.then)pr.then(ok).catch(function(){au.muted=false});else ok()}};   // 옛 브라우저는 play()가 약속을 안 돌려줌 ·   // 소리 없이 한 번 틀어 두어야 나중에 자동 재생이 허용됨
+if(!pos&&since<6)return;base=pos;au.src=LISTEN+(pos?'#t='+pos:'');play(au)}
+var tapAt=0;
+function tap(){var now=Date.now();if(now-tapAt<800)return;tapAt=now;   // 터치와 클릭이 겹쳐 두 번 들어오는 것 막기
+if(primed&&!au.paused)return;   // 듣기 재생 중에는 눌러도 아무 일 없음
+var quiet=eng&&lget()!='done';   // 듣기를 바로 틀어야 할 때는 시험 소리 생략
+if(!on){[ch.end,quiet?ch.start:null].forEach(function(a){if(a){a.muted=true;play(a,function(){a.pause();a.muted=false})}})}   // 소리 없이 한 번씩 틀어 두어야 나중에 자동 재생이 허용됨
+if(quiet)on=true;else play(ch.start,function(){on=true});try{ch.start.currentTime=0}catch(e){}
+if(!primed){au.muted=true;au.src=LISTEN;play(au,function(){au.pause();au.muted=false;primed=true})}}
+document.addEventListener('click',tap);document.addEventListener('touchend',tap);
 function tick(){var n=new Date(),hm=q.get('now')||p(n.getHours())+':'+p(n.getMinutes());
 $('t').textContent=q.get('now')?hm:hm+':'+p(n.getSeconds());
 $('d').textContent=(n.getMonth()+1)+'월 '+n.getDate()+'일 ('+W[n.getDay()]+')';
@@ -41,7 +46,7 @@ $('s').textContent='';if(k.x){if(!k.on)$('s').appendChild(document.createElement
 $('r').textContent=k.x?k.x.t+' ~ '+k.x.e:'';eng=k.on&&k.x.s.indexOf('영어')>=0?k.x:null}
 listen(n);
 if(hm!=last){var w=last&&!q.get('now')&&(man?day0:day==(n.getMonth()+1)+'/'+n.getDate())?due(slots,hm):'';last=hm;if(w)ring(w=='start')}   // 분이 바뀌는 순간에만(화면을 막 열었을 때는 안 울림)
-var on=ac&&ac.state=='running';$('a').className=on?'':'off';$('a').textContent=primed&&!au.paused?'🎧 영어 듣기 재생 중 '+mmss(au.currentTime)+' / '+mmss(au.duration):eng&&!on?'🔕 화면을 한 번 누르면 영어 듣기가 시작됩니다':on?'🔔 시작·끝 알람 켜짐 (화면을 누르면 소리 시험)':'🔕 화면을 한 번 누르면 시작·끝 알람이 켜집니다';
+$('a').className=on&&!err?'':'off';$('a').textContent=primed&&!au.paused?'🎧 영어 듣기 재생 중 '+mmss(au.currentTime)+' / '+mmss(au.duration):err?'⚠ 소리가 막혔습니다('+err+') — 화면을 다시 눌러 주세요':eng&&!on?'🔕 화면을 한 번 누르면 영어 듣기가 시작됩니다':on?'🔔 시작·끝 알람 켜짐 (화면을 누르면 소리 시험)':'🔕 화면을 한 번 누르면 시작·끝 알람이 켜집니다';
 setTimeout(tick,1000-n.getMilliseconds())}
 function load(){fetch(API+'?a=clock').then(function(r){return r.json()}).then(function(j){if(j.ok){day=j.d;slots=j.slots}}).catch(function(){})}   // 못 받으면 직전 시간표 그대로
 if(!man){load();setInterval(load,60000)}
