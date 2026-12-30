@@ -28,10 +28,10 @@ function mmss(x){x=Math.floor(x||0);return p(Math.floor(x/60))+':'+p(x%60)}
 function listen(n){if(!eng||q.get('now')){if(!au.paused&&primed)au.pause();lkey='';return}
 lkey='listen|'+day+'|'+eng.t;var v=lget();if(!primed||!au.paused||v=='done')return;
 var pos=Number(v)||0,a=eng.t.split(':'),since=n.getHours()*3600+n.getMinutes()*60+n.getSeconds()-a[0]*3600-a[1]*60;
-if(!pos&&since<6)return;base=pos;au.src=LISTEN+(pos?'#t='+pos:'');au.play().catch(function(){})}
+if(!pos&&since<6)return;base=pos;au.src=LISTEN+(pos?'#t='+pos:'');var pr=au.play();pr&&pr.catch&&pr.catch(function(){})}
 document.onclick=function(){if(primed&&!au.paused)return;   // 듣기 재생 중에는 눌러도 아무 일 없음
 var A=window.AudioContext||window.webkitAudioContext;if(A){ac=ac||new A();ac.resume().then(function(){if(!eng||lget()=='done')ring(true)})}   // 듣기를 바로 틀어야 할 때는 시험 소리 생략
-if(!primed){au.muted=true;au.src=LISTEN;au.play().then(function(){au.pause();au.muted=false;primed=true}).catch(function(){au.muted=false})}};   // 소리 없이 한 번 틀어 두어야 나중에 자동 재생이 허용됨
+if(!primed){au.muted=true;au.src=LISTEN;var ok=function(){au.pause();au.muted=false;primed=true},pr=au.play();if(pr&&pr.then)pr.then(ok).catch(function(){au.muted=false});else ok()}   // 옛 브라우저는 play()가 약속을 안 돌려줌};   // 소리 없이 한 번 틀어 두어야 나중에 자동 재생이 허용됨
 function tick(){var n=new Date(),hm=q.get('now')||p(n.getHours())+':'+p(n.getMinutes());
 $('t').textContent=q.get('now')?hm:hm+':'+p(n.getSeconds());
 $('d').textContent=(n.getMonth()+1)+'월 '+n.getDate()+'일 ('+W[n.getDay()]+')';
